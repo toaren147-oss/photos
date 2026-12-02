@@ -67,7 +67,14 @@ h1{font-size:clamp(32px,6vw,84px);margin:0;text-align:center;line-height:1.15;le
 .foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:22px;position:sticky;bottom:-22px;background:#191715;padding:12px 0}
 #camPrev{width:220px;border-radius:8px;background:#000}
 .ok{color:#5fd18b}.warn{color:#f2b84b}
+.opbar{display:grid;grid-template-columns:1fr auto auto;gap:12px 10px;align-items:center;background:#211f1c;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0 4px}
+.opbar .opdesc{font-size:13px;color:var(--ink);line-height:1.5}
+.opbar .opstat{font-size:13px;color:var(--muted);line-height:1.6;grid-column:1/3}
+.opbar .opstat b{font-weight:500;color:var(--ink)}
+@media (max-width:620px){.opbar{grid-template-columns:1fr 1fr}.opbar .opdesc,.opbar .opstat{grid-column:1/-1}}
 #hint{position:fixed;left:12px;bottom:10px;font-size:12px;color:#5a554e}
+#gear{position:fixed;right:12px;bottom:10px;z-index:11;width:44px;height:44px;border-radius:50%;border:1px solid #34312c;background:rgba(255,255,255,.04);color:#6f6a62;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+#gear.hold{background:rgba(240,106,64,.5);color:#fff}
 #corner{position:fixed;left:0;top:0;width:70px;height:70px;z-index:10}
 #toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:.2s;z-index:30;pointer-events:none}
 #toast.on{opacity:1}
@@ -122,12 +129,20 @@ h1{font-size:clamp(32px,6vw,84px);margin:0;text-align:center;line-height:1.15;le
 
 <div id="flash"></div>
 <div id="toast"></div>
-<div id="hint">แตะมุมซ้ายบน 5 ครั้ง (หรือกด S) = ตั้งค่า</div>
+<div id="hint">กดค้างที่ ⚙ (หรือกด S) = กลับหน้าตั้งค่า</div>
+<button id="gear" title="กดค้างเพื่อเปิดหน้าตั้งค่า" aria-label="ตั้งค่า">⚙</button>
 
 <!-- settings -->
 <div id="settings">
   <div class="panel">
     <h2>ตั้งค่าตู้ถ่ายรูป</h2>
+    <div class="opbar" id="opbar">
+      <div class="opdesc">หน้าจอแขก: เลือกแบบ → ถ่าย → QR (ลากไปจอที่ 2 แล้วดับเบิลคลิกให้เต็มจอ)</div>
+      <button class="btn pri" id="opKiosk">เปิดหน้าจอแขก</button>
+      <button class="btn" id="sOpenQR">เปิดจอ QR แยก</button>
+      <div class="opstat">จอแขก: <b id="stKiosk">จอแขกยังไม่เปิด</b><br>จอ QR: <b id="stQR">ไม่ได้เปิด (QR จะขึ้นบนจอแขก)</b></div>
+      <button class="btn" id="opHome">กลับหน้าแรก</button>
+    </div>
     <p class="note">ตั้งค่าครั้งเดียว ระบบจำไว้ในเครื่องนี้ · เปิดด้วย Chrome บนคอมพิวเตอร์</p>
 
     <h3>กล้อง</h3>
@@ -174,13 +189,13 @@ h1{font-size:clamp(32px,6vw,84px);margin:0;text-align:center;line-height:1.15;le
       <span class="note" style="grid-column:1/-1">เมื่อใส่ URL แล้ว: ทุกรูปส่งขึ้น Drive และหน้าขอบคุณจะโชว์ QR ของรูปนั้นรูปเดียว · ถ้าเน็ตหลุด รูปจะเก็บไว้ในเครื่องแล้วส่งให้เองเมื่อเน็ตกลับมา</span>
     </div>
 
-    <h3>จอแขก และจอรับ QR</h3>
+    <h3>จอสไลด์โชว์ และจอบนอีกเครื่อง</h3>
     <div class="g">
-      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sQrElsewhere"> ส่ง QR ไปที่ "จอรับ QR" แทนการโชว์บนจอตู้ (ลูกค้าคนต่อไปถ่ายต่อได้ทันที)</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="sOpenGuest">เปิดจอแขก (หน้าต่างใหม่)</button><button class="btn" id="sOpenQR">เปิดจอรับ QR (หน้าต่างใหม่)</button></div>
-      <span class="note" style="grid-column:1/-1">บนคอมเครื่องเดียวกัน: กดปุ่มด้านบน แล้วลากหน้าต่างไปจอที่ 2 / 3 และดับเบิลคลิกให้เต็มจอ รูปจะขึ้นทันที<br>
-      บนอีกเครื่อง (ทีวี, iPad อีกเครื่อง, โน้ตบุ๊ก): เปิดลิงก์ด้านล่าง แล้วใส่ข้อมูล Drive ชุดเดียวกัน (ต้องเปิดส่งรูปขึ้น Drive) — รูปขึ้นภายใน ~5–10 วินาที</span>
-      <span class="note" style="grid-column:1/-1;word-break:break-all">จอแขก: <b id="sUrlGuest"></b><br>จอรับ QR: <b id="sUrlQR"></b></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="sOpenGuest">เปิดจอสไลด์โชว์รูป (หน้าต่างใหม่)</button></div>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sQrElsewhere"> จอ QR เปิดอยู่บนอีกเครื่อง — ไม่ต้องโชว์ QR บนจอแขก</label>
+      <span class="note" style="grid-column:1/-1">ถ้าเปิดจอ QR แยกจากปุ่มด้านบน (เครื่องเดียวกัน) ระบบรู้เอง ไม่ต้องติ๊กช่องนี้<br>
+      จอบนอีกเครื่อง (ทีวี, iPad, โน้ตบุ๊ก): เปิดลิงก์ด้านล่าง แล้วใส่ข้อมูล Drive ชุดเดียวกัน (ต้องเปิดส่งรูปขึ้น Drive) — รูปขึ้นภายใน ~5–10 วินาที</span>
+      <span class="note" style="grid-column:1/-1;word-break:break-all">จอสไลด์โชว์: <b id="sUrlGuest"></b><br>จอรับ QR: <b id="sUrlQR"></b></span>
     </div>
 
     <h3>QR Code</h3>
@@ -205,7 +220,7 @@ h1{font-size:clamp(32px,6vw,84px);margin:0;text-align:center;line-height:1.15;le
 
     <div class="foot">
       <button class="btn" id="sFull">เต็มจอ</button>
-      <button class="btn pri" id="sClose">บันทึกและเริ่มใช้งาน</button>
+      <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="sStartHere">เริ่มตู้บนจอนี้ (ใช้จอเดียว)</button><button class="btn pri" id="sClose">บันทึก</button></span>
     </div>
   </div>
 </div>
@@ -1512,6 +1527,7 @@ let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.
 const LS = { get(k,d){ try{ const v=localStorage.getItem('booth.'+k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{ localStorage.setItem('booth.'+k, JSON.stringify(v)); }catch(e){} } };
 const PAGE_SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const MODE = (window.name==='taoGuest' || location.hash==='#guest') ? 'guest' : (window.name==='taoQR' || location.hash==='#qr') ? 'qr' : 'booth';
+const IS_KIOSK = window.name==='taoKiosk';
 if(MODE !== 'booth'){ runScreen(MODE); return; }
 
 let dbp=null;
@@ -1551,7 +1567,8 @@ function detectSlots(img){
   return rows.flatMap(rw=>rw.sort((a,b)=>a.x-b.x));
 }
 async function loadFrame(k, blob, saved){ const img=await createImageBitmap(blob); const t=T[k]; t.frame=img; t.W=img.width; t.H=img.height;
-  if(saved&&saved.length){ t.slots=saved; t.detected=true; } else { const s=detectSlots(img); t.detected=s.length>0; t.slots=s.length?s:defaultSlots(+k); } }
+  if(saved&&saved.length){ t.slots=saved; t.detected=true; } else { const s=detectSlots(img); t.detected=s.length>0; t.slots=s.length?s:defaultSlots(+k); }
+  const L = await idbGet('layer'+k); if(L){ t.top=!!L.top; t.radius=L.r||0; } else if(!(saved&&saved.length)){ t.top = !t.detected; t.radius = 0; } }
 function enabledKeys(){ return ['1','2','4'].filter(k=>T[k].enabled); }
 
 /* thumbnail of a frame (with optional sample fill) */
@@ -1572,7 +1589,7 @@ function renderFrameCards(){
 $('frameCards').addEventListener('click', async e=>{
   const up=e.target.dataset.up, rm=e.target.dataset.rm;
   if(up){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/png,image/webp';
-    inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; try{ await loadFrame(up,f); idbPut('frame'+up,f); idbPut('slots'+up,T[up].slots); renderFrameCards(); toast(T[up].detected?`เฟรม ${up} รูป: พบ ${T[up].slots.length} ช่อง`:'ไม่พบพื้นที่โปร่งใสในเฟรม'); }catch(er){ toast('เปิดไฟล์ไม่ได้'); } }; inp.click(); }
+    inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; try{ await idbDel('layer'+up); await loadFrame(up,f); idbPut('layer'+up,{top:!!T[up].top, r:T[up].radius||0, manual:false}); idbPut('frame'+up,f); idbPut('slots'+up,T[up].slots); renderFrameCards(); toast(T[up].detected?`เฟรม ${up} รูป: พบ ${T[up].slots.length} ช่อง`:'ไม่พบพื้นที่โปร่งใสในเฟรม'); }catch(er){ toast('เปิดไฟล์ไม่ได้'); } }; inp.click(); }
   if(rm){ Object.assign(T[rm],{frame:null,W:W0,H:H0,slots:defaultSlots(+rm),detected:false}); idbDel('frame'+rm); idbDel('slots'+rm); renderFrameCards(); }
 });
 $('frameCards').addEventListener('change', e=>{ const k=e.target.dataset.en; if(!k) return; T[k].enabled=e.target.checked; LS.set('enabled', ['1','2','4'].filter(x=>T[x].enabled)); });
@@ -1581,7 +1598,7 @@ $('frameCards').addEventListener('change', e=>{ const k=e.target.dataset.en; if(
 const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.setAttribute('muted','');
 video.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.appendChild(video);
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-let stream=null;
+let stream=null, camErr='';
 async function listCams(){ try{ const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'); const sel=$('sCam'); const cur=LS.get('sCam','');
   sel.innerHTML=ds.map((d,i)=>`<option value="${d.deviceId}">${d.label||('กล้อง '+(i+1))}</option>`).join(''); if(ds.some(d=>d.deviceId===cur)) sel.value=cur; }catch(e){} }
 async function startCam(){
@@ -1590,7 +1607,8 @@ async function startCam(){
   try{
     const vc = { width:{ideal:w}, height:{ideal:h}, frameRate:{ideal:30} }; if(dev) vc.deviceId={exact:dev}; else vc.facingMode='user';
     stream=await navigator.mediaDevices.getUserMedia({audio:false, video:vc});
-  }catch(e){ $('camInfo').innerHTML='<span class="warn">เปิดกล้องไม่ได้: '+e.name+'</span>'; stream=null; return false; }
+  }catch(e){ camErr = e.name==='NotReadableError' ? 'กล้องถูกใช้งานอยู่ในหน้าต่าง/โปรแกรมอื่น' : e.name==='NotAllowedError' ? 'ยังไม่ได้อนุญาตให้ใช้กล้อง' : e.name==='NotFoundError' || e.name==='OverconstrainedError' ? 'ไม่พบกล้องที่เลือก' : e.name;
+    $('camInfo').innerHTML='<span class="warn">เปิดกล้องไม่ได้: '+camErr+'</span>'; stream=null; return false; }
   video.srcObject=stream; $('camPrev').srcObject=stream; await video.play().catch(()=>{}); $('camPrev').play().catch(()=>{});
   await new Promise(r=>{ if(video.videoWidth) r(); else video.onloadedmetadata=()=>r(); });
   $('camInfo').innerHTML=`<span class="ok">ได้ภาพ ${video.videoWidth}×${video.videoHeight}</span>`;
@@ -1602,12 +1620,12 @@ $('sCam').onchange=()=>{ LS.set('sCam',$('sCam').value); startCam(); };
 $('sRes').onchange=()=>startCam();
 
 /* draw a source (video or captured canvas) into a slot: cover-fit, rotated, mirrored */
-function drawInto(ctx, src, sw, sh, slot, rot, mirror, fy){
-  const bleed=4; const bx=slot.x-bleed, by=slot.y-bleed, bw=slot.w+bleed*2, bh=slot.h+bleed*2;
+function drawInto(ctx, src, sw, sh, slot, rot, mirror, fy, top, radius){
+  const bleed=top?0:4; const bx=slot.x-bleed, by=slot.y-bleed, bw=slot.w+bleed*2, bh=slot.h+bleed*2;
   const swap = rot===90||rot===270; const ew=swap?sh:sw, eh=swap?sw:sh;
   const sc=Math.max(bw/ew, bh/eh); const dw=ew*sc, dh=eh*sc;
   const cx=bx+bw/2, cy=by+(bh-dh)*fy+dh/2;
-  ctx.save(); ctx.beginPath(); ctx.rect(bx,by,bw,bh); ctx.clip();
+  ctx.save(); ctx.beginPath(); if(top && radius && ctx.roundRect) ctx.roundRect(bx,by,bw,bh,radius); else ctx.rect(bx,by,bw,bh); ctx.clip();
   ctx.translate(cx,cy); if(mirror) ctx.scale(-1,1); ctx.rotate(rot*Math.PI/180);
   ctx.drawImage(src, -sw*sc/2, -sh*sc/2, sw*sc, sh*sc); ctx.restore();
 }
@@ -1615,14 +1633,14 @@ function drawInto(ctx, src, sw, sh, slot, rot, mirror, fy){
 /* ---------- session state ---------- */
 let screen='attract', sess=null, rafId=0, timers=[];
 function clearTimers(){ timers.forEach(t=>clearTimeout(t)); timers.forEach(t=>clearInterval(t)); timers=[]; }
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); screen=id; $('hint').style.display = id==='attract'?'':'none'; }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); screen=id; $('hint').style.display = id==='attract'?'':'none'; $('gear').style.display = id==='attract'?'':'none'; }
 function goAttract(){ clearTimers(); cancelAnimationFrame(rafId); sess=null; show('attract'); drawAttract(); }
 function drawAttract(){ const ks=enabledKeys(); const k=ks[0]||'1'; drawThumb($('attractPrev'),k, Math.round(innerHeight*0.52*devicePixelRatio)); $('attractTitle').textContent=S.str('sTitle'); }
 
 function startFlow(){
   try{ const a=ac(); a && a.state==='suspended' && a.resume(); }catch(e){}
-  if(!stream){ toast('ยังไม่ได้เปิดกล้อง — กด S เพื่อตั้งค่า'); return; }
-  const ks=enabledKeys(); if(!ks.length){ toast('ยังไม่ได้เปิดใช้เฟรม — กด S เพื่อตั้งค่า'); return; }
+  if(!stream){ startCam().then(ok=>{ if(ok) startFlow(); else toast('เปิดกล้องไม่ได้: '+(camErr||'ไม่ทราบสาเหตุ')+' — กดค้างที่ ⚙ เพื่อตั้งค่า'); }); return; }
+  const ks=enabledKeys(); if(!ks.length){ toast('ยังไม่ได้เปิดใช้เฟรม — กดค้างที่ ⚙ เพื่อตั้งค่า'); return; }
   if(ks.length===1) return startShoot(ks[0]);
   const box=$('choices'); box.innerHTML='';
   ks.forEach(k=>{ const d=document.createElement('div'); d.className='choice'; d.innerHTML=`<canvas></canvas><b>${k} รูป</b>`; d.onclick=()=>startShoot(k); box.appendChild(d); drawThumb(d.querySelector('canvas'),k,Math.round(innerHeight*0.42*devicePixelRatio)); });
@@ -1644,14 +1662,28 @@ function render(){
   if(screen!=='shoot'||!sess) return;
   const st=$('stage'), x=st.getContext('2d'), t=sess.t, rot=S.num('sRot'), fy=S.num('sFocus');
   x.fillStyle='#111'; x.fillRect(0,0,t.W,t.H);
+  if(t.top && t.frame) x.drawImage(t.frame,0,0,t.W,t.H);
   t.slots.forEach((s,i)=>{
-    if(sess.shots[i]) drawInto(x, sess.shots[i], sess.shots[i].width, sess.shots[i].height, s, rot, S.on('sSaveMirror'), fy);
-    else if(i===sess.idx && video.videoWidth) drawInto(x, video, video.videoWidth, video.videoHeight, s, rot, S.on('sMirror'), fy);
+    const live = i===sess.idx && !sess.shots[i];
+    if(sess.shots[i]) drawInto(x, sess.shots[i], sess.shots[i].width, sess.shots[i].height, s, rot, S.on('sSaveMirror'), fy, t.top, t.radius);
+    else if(live && video.videoWidth) drawInto(x, video, video.videoWidth, video.videoHeight, s, rot, S.on('sMirror'), fy, t.top, t.radius);
     else { x.fillStyle='#2b2825'; x.fillRect(s.x,s.y,s.w,s.h); x.fillStyle='rgba(255,255,255,.35)'; x.font=`600 ${s.h*0.25}px sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(i+1, s.x+s.w/2, s.y+s.h/2); }
+    if(!live && sess.idx < t.slots.length){ x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(s.x,s.y,s.w,s.h); }   // dim every slot except the one being shot
   });
-  if(t.frame) x.drawImage(t.frame,0,0,t.W,t.H);
-  const cur=t.slots[sess.idx]; if(cur && !sess.shots[sess.idx]){ x.strokeStyle='rgba(240,106,64,.9)'; x.lineWidth=8; x.strokeRect(cur.x+4,cur.y+4,cur.w-8,cur.h-8); }
+  if(t.frame && !t.top) x.drawImage(t.frame,0,0,t.W,t.H);
+  const cur=t.slots[sess.idx];
+  if(cur && !sess.shots[sess.idx]){ const a = .55 + .45*Math.abs(Math.sin(performance.now()/350)), lw = Math.max(10, Math.min(cur.w,cur.h)*0.025);
+    x.strokeStyle=`rgba(240,106,64,${a})`; x.lineWidth=lw; x.strokeRect(cur.x+lw/2,cur.y+lw/2,cur.w-lw,cur.h-lw); }
+  placeCount(cur);
   rafId=requestAnimationFrame(render);
+}
+/* put the countdown number in the middle of the slot being shot */
+function placeCount(cur){
+  const el=$('count'), st=$('stage');
+  if(!cur || !sess){ el.style.cssText=''; return; }
+  const r=st.getBoundingClientRect(), wr=st.parentElement.getBoundingClientRect(), k=r.width/sess.t.W;
+  el.style.inset='auto'; el.style.left=(r.left-wr.left+cur.x*k)+'px'; el.style.top=(r.top-wr.top+cur.y*k)+'px';
+  el.style.width=(cur.w*k)+'px'; el.style.height=(cur.h*k)+'px'; el.style.fontSize=(Math.min(cur.w,cur.h)*k*0.62)+'px';
 }
 const sleep=ms=>new Promise(r=>{ const id=setTimeout(r,ms); timers.push(id); });
 async function runShots(){
@@ -1674,8 +1706,9 @@ function capture(my,i){ const c=document.createElement('canvas'); c.width=video.
 
 async function composite(my, name){ const t=my.t, c=document.createElement('canvas'); c.width=t.W; c.height=t.H; const x=c.getContext('2d');
   x.imageSmoothingQuality='high'; x.fillStyle='#fff'; x.fillRect(0,0,t.W,t.H); const rot=S.num('sRot'), fy=S.num('sFocus'), mir=S.on('sSaveMirror');
-  t.slots.forEach((s,i)=>{ const sh=my.shots[i%my.shots.length]; drawInto(x, sh, sh.width, sh.height, s, rot, mir, fy); });
-  if(t.frame) x.drawImage(t.frame,0,0,t.W,t.H);
+  if(t.top && t.frame) x.drawImage(t.frame,0,0,t.W,t.H);
+  t.slots.forEach((s,i)=>{ const sh=my.shots[i%my.shots.length]; drawInto(x, sh, sh.width, sh.height, s, rot, mir, fy, t.top, t.radius); });
+  if(t.frame && !t.top) x.drawImage(t.frame,0,0,t.W,t.H);
   if(name && S.str('sQrLink').trim() && S.on('sQrStamp')) stampQR(x, t.W, t.H, qrLink(S.str('sQrLink').trim(), name), S.str('sQrPos'), S.num('sQrSize'), S.str('sQrCap').trim());
   return new Promise(r=>c.toBlob(r,'image/jpeg',S.num('sQ'))); }
 
@@ -1722,7 +1755,7 @@ async function confirmShot(){
   }catch(e){ toast('บันทึกไฟล์ในเครื่องไม่สำเร็จ: '+e.message); if(!upOn()) downloadBlob(name, my.blob); }
   // 2) upload to Drive → unique QR
   let link='';
-  const elsewhere = S.on('sQrElsewhere');
+  const elsewhere = S.on('sQrElsewhere') || qrWindowOpen();
   pushScreens({ name, blob:my.blob, time:Date.now(), link: (!upOn() && tlink) ? qrLink(tlink,name) : '' });
   if(elsewhere){ showDoneStatus('รับ QR ของคุณได้ที่จอรับ QR ด้านข้าง ➜'); timers.push(setTimeout(goAttract, 6000)); }
   if(upOn()){
@@ -1747,6 +1780,7 @@ async function confirmShot(){
 const screenWins = {}; const boothItems = [];
 window.__boothItems = () => boothItems.slice(-40);
 function pushScreens(it){
+  if(IS_KIOSK){ try{ if(window.opener && !window.opener.closed && window.opener.__routeItem){ window.opener.__routeItem(it); return; } }catch(e){} }
   const i = boothItems.findIndex(x=>x.name===it.name); if(i>=0) Object.assign(boothItems[i], it); else boothItems.push(Object.assign({}, it));
   for(const w of Object.values(screenWins)){ try{ if(w && !w.closed && w.__screenPush) w.__screenPush(it); }catch(e){} }
 }
@@ -1758,6 +1792,48 @@ function openScreen(kind){
   w.document.open(); w.document.write(PAGE_SRC); w.document.close(); screenWins[kind] = w;
 }
 $('sOpenGuest').onclick = ()=>openScreen('guest'); $('sOpenQR').onclick = ()=>openScreen('qr');
+function qrWindowOpen(){
+  if(IS_KIOSK){ try{ return !!(window.opener && !window.opener.closed && window.opener.__qrOpen && window.opener.__qrOpen()); }catch(e){ return false; } }
+  return !!(screenWins.qr && !screenWins.qr.closed);
+}
+window.__qrOpen = qrWindowOpen;
+window.__routeItem = it => pushScreens(it);
+/* ---- operator: guest kiosk window (choose → shoot → QR) on the 2nd screen ---- */
+let kioskWin = null;
+const STATE_TH = { attract:'หน้าแรก', choose:'กำลังเลือกแบบ', shoot:'กำลังถ่าย', review:'ลูกค้ากำลังดูรูป', done:'หน้าขอบคุณ / QR' };
+function kioskOpen(){ return !!(kioskWin && !kioskWin.closed); }
+function openKiosk(){
+  if(kioskOpen()){ kioskWin.focus(); return; }
+  try{ kioskWin = window.open('', 'taoKiosk', 'width=1280,height=800'); }catch(e){ kioskWin=null; }
+  if(!kioskWin){ toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาต pop-up แล้วลองอีกครั้ง'); return; }
+  saveSettings();
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; $('camInfo').textContent='กล้องย้ายไปใช้ที่หน้าจอแขกแล้ว'; }
+  kioskWin.document.open(); kioskWin.document.write(PAGE_SRC); kioskWin.document.close();
+  updOpStatus();
+}
+function updOpStatus(){
+  let st = 'จอแขกยังไม่เปิด';
+  if(kioskOpen()){ let sc=''; try{ sc = kioskWin.__state ? kioskWin.__state() : ''; }catch(e){} st = 'เปิดอยู่' + (sc && STATE_TH[sc] ? ' · '+STATE_TH[sc] : ''); }
+  $('stKiosk').textContent = st;
+  $('stQR').textContent = qrWindowOpen() ? 'เปิดอยู่ (QR จะขึ้นบนจอนี้)' : (S.on('sQrElsewhere') ? 'เปิดบนอีกเครื่อง (QR ไม่ขึ้นบนจอแขก)' : 'ไม่ได้เปิด (QR จะขึ้นบนจอแขก)');
+  $('opKiosk').textContent = kioskOpen() ? 'ไปที่หน้าจอแขก' : 'เปิดหน้าจอแขก';
+  $('sClose').textContent = kioskOpen() ? 'บันทึก (ส่งไปหน้าจอแขก)' : 'บันทึก';
+  $('sStartHere').style.display = kioskOpen() ? 'none' : '';
+}
+if(!IS_KIOSK) setInterval(updOpStatus, 1000);
+$('opKiosk').onclick = openKiosk;
+$('opHome').onclick = ()=>{ if(kioskOpen()){ try{ kioskWin.__goHome(); toast('จอแขกกลับหน้าแรกแล้ว'); }catch(e){} } else { goAttractFromPanel(); } };
+function goAttractFromPanel(){ toast('ยังไม่ได้เปิดหน้าจอแขก'); }
+if(IS_KIOSK){
+  window.__state = () => screen;
+  window.__goHome = () => { $('settings').classList.remove('on'); goAttract(); };
+  window.__applySettings = async () => {
+    loadSettings();
+    const en=LS.get('enabled',null); if(en) ['1','2','4'].forEach(k=>T[k].enabled=en.includes(k));
+    for(const k of ['1','2','4']){ try{ const b=await idbGet('frame'+k); if(b) await loadFrame(k,b,await idbGet('slots'+k)); }catch(e){} }
+    await startCam(); goAttract();
+  };
+}
 { const base = location.href.split('#')[0]; $('sUrlGuest').textContent = base+'#guest'; $('sUrlQR').textContent = base+'#qr'; }
 function showDoneStatus(t){ $('doneQR').style.display='none'; $('doneQRCap').textContent=t; $('doneQRBox').style.display='flex'; $('doneMsg').style.display='none'; }
 
@@ -1801,13 +1877,27 @@ function shutter(){ if(!S.on('sSound')) return; const a=ac(); if(!a) return; con
 function updQrEx(){ const l=$('sQrLink').value.trim(); const ex=`${($('sPrefix').value.trim()||'booth')}_0001.jpg`; $('sQrEx').textContent = l ? qrLink(l, ex) : '— (ยังไม่ได้ใส่ลิงก์)'; }
 $('sQrLink').addEventListener('input',updQrEx); $('sPrefix').addEventListener('input',updQrEx);
 function openSettings(){ updQrEx(); updUpStatus(); if(!('showDirectoryPicker' in window)){ $('sPickOut').style.display='none'; $('sOutName').textContent = 'อุปกรณ์นี้เลือกโฟลเดอร์ไม่ได้ (เช่น iPad) — ใช้การส่งขึ้น Drive ด้านบนแทน'; } clearTimers(); cancelAnimationFrame(rafId); sess=null; show('attract'); renderFrameCards(); $('settings').classList.add('on'); }
-async function closeSettings(){ saveSettings(); $('settings').classList.remove('on'); if(outDir) await ensurePerm(outDir); if(!stream) await startCam(); goAttract(); }
-$('sClose').onclick=closeSettings;
+/* "บันทึก" = save only (the panel stays open). In the guest window it also returns to the booth. */
+async function saveOnly(){ saveSettings(); if(outDir) await ensurePerm(outDir);
+  if(IS_KIOSK){ return startHere(); }
+  if(kioskOpen()){ try{ await kioskWin.__applySettings(); }catch(e){} toast('บันทึกแล้ว — ส่งไปหน้าจอแขกแล้ว'); }
+  else toast('บันทึกแล้ว — กด "เปิดหน้าจอแขก" หรือ "เริ่มตู้บนจอนี้"'); }
+/* run the booth in this same window (single screen / iPad) */
+async function startHere(){ saveSettings();
+  if(!IS_KIOSK && kioskOpen()){ toast('หน้าจอแขกเปิดอยู่แล้ว — ใช้งานที่จอนั้น'); return; }
+  $('settings').classList.remove('on'); if(outDir) await ensurePerm(outDir); if(!stream) await startCam(); goAttract();
+  toast('กดค้างที่ ⚙ มุมขวาล่าง หรือกด S เพื่อกลับมาหน้าตั้งค่า'); }
+const closeSettings = startHere;
+$('sClose').onclick=saveOnly; $('sStartHere').onclick=startHere;
 $('sFull').onclick=()=>{ const el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast('ใช้ Add to Home Screen เพื่อเต็มจอ')); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); else toast('บน iPad: กดแชร์ → Add to Home Screen แล้วเปิดจากไอคอน จะเต็มจอ'); };
 $('sPickOut').onclick=async()=>{
   if(!('showDirectoryPicker' in window)) return toast('ต้องใช้ Chrome หรือ Edge บนคอมพิวเตอร์');
   try{ outDir=await window.showDirectoryPicker({mode:'readwrite'}); idbPut('outDir',outDir); $('sOutName').textContent='📁 '+outDir.name; $('sOutName').className='ok'; }
   catch(e){ if(e.name!=='AbortError') toast('เลือกโฟลเดอร์ไม่ได้: '+e.message); } };
+{ let gt=null; const g=$('gear');
+  const down=e=>{ e.preventDefault(); e.stopPropagation(); g.classList.add('hold'); gt=setTimeout(()=>{ g.classList.remove('hold'); openSettings(); }, 1200); };
+  const up=e=>{ e && e.stopPropagation(); g.classList.remove('hold'); clearTimeout(gt); };
+  g.addEventListener('pointerdown',down); g.addEventListener('pointerup',up); g.addEventListener('pointerleave',up); g.addEventListener('click',e=>{ e.stopPropagation(); if(!$('settings').classList.contains('on')) toast('กดค้างไว้ 1 วินาทีเพื่อเปิดหน้าตั้งค่า'); }); }
 let taps=0, tapT; $('corner').addEventListener('click',e=>{ e.stopPropagation(); taps++; clearTimeout(tapT); tapT=setTimeout(()=>taps=0,1500); if(taps>=5){ taps=0; openSettings(); } });
 
 /* keyboard / clicker: Space or Enter = main action, Backspace = retake, S = settings */
@@ -1833,7 +1923,8 @@ addEventListener('resize', ()=>{ if(screen==='attract') drawAttract(); });
   await listCams();
   drawAttract();
   // always open settings first: the operator's click on "เริ่มใช้งาน" grants folder permission for this session
-  openSettings(); startCam();
+  if(IS_KIOSK){ $('settings').classList.remove('on'); document.title='หน้าจอแขก'; $('opbar').style.display='none'; $('sStartHere').textContent='กลับไปหน้าตู้'; $('sClose').textContent='บันทึกและกลับไปหน้าตู้'; await startCam(); goAttract(); }
+  else { openSettings(); startCam(); }
 })();
 /* ================= GUEST SCREEN (#guest) & QR PICKUP SCREEN (#qr) ================= */
 function runScreen(mode){
