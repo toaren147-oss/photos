@@ -30,8 +30,8 @@
   .me img { width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); }
   .me b { font-size:18px; font-weight:500; display:block; }
   .me span { font-size:13px; color:var(--muted); }
-  .bar { display:flex; gap:10px; margin:16px 0 6px; }
-  .bar .btn { flex:1; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 6px; }
+  .bar .btn { flex:1 1 45%; }
   .toggle { display:flex; align-items:center; justify-content:center; gap:8px; font-size:13px; color:var(--muted); margin:10px 0 0; }
   .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:16px; }
   @media (min-width:600px) { .grid { grid-template-columns:repeat(3,1fr); } }
@@ -70,7 +70,7 @@
   <!-- ขั้นที่ 1: ยินยอม + ถ่ายเซลฟี่ -->
   <section class="panel" id="stepStart">
     <h1>ค้นหารูปของคุณ</h1>
-    <p>ถ่ายเซลฟี่ 1 รูป ระบบจะค้นหารูปทุกรูปในงานที่มีคุณอยู่</p>
+    <p>ถ่ายเซลฟี่ 1 รูป ระบบจะค้นหารูปทุกรูปในงานที่มีคุณอยู่<br><b>ทำหน้าแบบเดียวกับตอนถ่ายที่บูธ เช่น ยิ้ม จะหาเจอง่ายขึ้น</b></p>
     <label class="consent">
       <input type="checkbox" id="consent">
       <span>ฉันยินยอมให้ระบบใช้ภาพใบหน้าของฉันเพื่อค้นหารูปในงานนี้เท่านั้น ภาพเซลฟี่จะถูกประมวลผลบนมือถือของฉันและจะไม่ถูกอัปโหลดหรือเก็บไว้ที่เซิร์ฟเวอร์</span>
@@ -95,6 +95,7 @@
         <div><b id="countText"></b><span id="countSub">รูปใหม่จะขึ้นเองระหว่างงาน</span></div>
       </div>
       <div class="bar">
+        <button class="btn ghost" id="btnAddSelfie">+ เพิ่มเซลฟี่ (เช่น ยิ้ม)</button>
         <button class="btn ghost" id="btnRetake">ถ่ายเซลฟี่ใหม่</button>
         <a class="btn ghost album-link hidden" target="_blank" rel="noopener">ดูรูปทั้งหมดของงาน</a>
       </div>
@@ -103,7 +104,7 @@
     </div>
     <div class="grid" id="grid"></div>
     <div class="empty hidden" id="emptyMsg">
-      <p>ยังไม่พบรูปของคุณ<br>ถ้าเพิ่งถ่าย รอสักครู่ รูปจะขึ้นเองอัตโนมัติ<br>หรือลองถ่ายเซลฟี่ใหม่ในที่แสงสว่าง หันหน้าตรง ไม่สวมแว่นดำ</p>
+      <p>ยังไม่พบรูปของคุณ<br>ถ้าเพิ่งถ่าย รอสักครู่ รูปจะขึ้นเองอัตโนมัติ<br>หรือกด <b>เพิ่มเซลฟี่</b> แล้วทำหน้าแบบเดียวกับตอนถ่ายที่บูธ เช่น ยิ้ม ในที่แสงสว่าง ไม่สวมแว่นดำ</p>
     </div>
   </section>
 
@@ -139,7 +140,12 @@
 
   var photos = [];      // { id, t, faces: Float32Array[], best: number }
   var total = 0;        // จำนวนแถวที่โหลดแล้ว
-  var me = null;        // descriptor ของลูกค้า
+  var me = null;        // descriptor ทั้งหมดที่ใช้ค้นหา (เซลฟี่ + หน้าที่เรียนรู้จากรูปที่มั่นใจ)
+  var selfRefs = [];    // เซลฟี่ที่ลูกค้าถ่าย (หลายรูปได้ เช่น หน้านิ่ง + ยิ้ม)
+  var selfImg = '';
+  var addingSelfie = false;
+  var STRONG = Math.min(MATCH - 0.05, 0.4);  // รูปที่มั่นใจมาก ใช้เรียนรู้หน้าเพิ่ม
+  var MAX_REFS = 12;
   var seenIds = new Set();
   var firstRenderDone = false;
   var polling = null;
@@ -171,14 +177,48 @@
     return j.photos.length;
   }
 
+  function scoreOne(p) {
+    var best = Infinity, face = -1;
+    for (var i = 0; i < p.faces.length; i++) {
+      for (var r = 0; r < me.length; r++) {
+        var d = F.distance(me[r], p.faces[i]);
+        if (d < best) { best = d; face = i; }
+      }
+    }
+    p.best = best; p.bestFace = face;
+  }
+
+  // เรียนรู้หน้าเพิ่มจากรูปที่มั่นใจมาก (เช่น หน้ายิ้ม หน้าเอียง) แล้วค้นหาซ้ำ ได้รูปที่สีหน้าต่างจากเซลฟี่เพิ่มขึ้น
+  function learn() {
+    for (var round = 0; round < 2 && me.length < MAX_REFS; round++) {
+      var added = 0;
+      photos.forEach(function (p) {
+        if (me.length >= MAX_REFS || !(p.best < STRONG) || p.bestFace < 0) return;
+        var f = p.faces[p.bestFace], near = Infinity;
+        me.forEach(function (r) { var d = F.distance(r, f); if (d < near) near = d; });
+        if (near > 0.12 && near < STRONG) { me.push(f); added++; }
+      });
+      if (!added) break;
+      photos.forEach(function (p) { if (p.faces.length) scoreOne(p); });
+    }
+  }
+
   function scoreAll() {
-    if (!me) return;
+    if (!me || !me.length) return;
+    var changed = false;
     photos.forEach(function (p) {
       if (p.best !== Infinity || !p.faces.length) return;
-      var best = Infinity;
-      for (var i = 0; i < p.faces.length; i++) { var d = F.distance(me, p.faces[i]); if (d < best) best = d; }
-      p.best = best;
+      scoreOne(p); changed = true;
     });
+    if (changed) learn();
+  }
+
+  function saveMe() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ ds: selfRefs.map(F.encode), img: selfImg })); } catch (e) {}
+  }
+  function resetRefs() {
+    me = selfRefs.slice();
+    photos.forEach(function (p) { p.best = Infinity; });
   }
 
   function render() {
@@ -249,9 +289,13 @@
       var crop = document.createElement('canvas'); crop.width = crop.height = 160;
       crop.getContext('2d').drawImage(c, box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2, 0, 0, 160, 160);
       var thumb = crop.toDataURL('image/jpeg', 0.8);
-      me = F.decode(F.encode(d.descriptor));
-      try { localStorage.setItem(LS_KEY, JSON.stringify({ d: F.encode(d.descriptor), img: thumb })); } catch (e) {}
-      $('#meImg').src = thumb;
+      var desc = F.decode(F.encode(d.descriptor));
+      if (addingSelfie && selfRefs.length) selfRefs.push(desc);
+      else { selfRefs = [desc]; selfImg = thumb; }
+      if (selfRefs.length > 4) selfRefs.shift();
+      addingSelfie = false;
+      saveMe();
+      $('#meImg').src = selfImg;
       await showResults();
     } catch (e) {
       alert('เกิดข้อผิดพลาด: ' + e.message);
@@ -261,9 +305,10 @@
 
   async function showResults() {
     $('#searchMsg').textContent = 'กำลังค้นหารูปของคุณ…';
-    photos.forEach(function (p) { p.best = Infinity; });
+    resetRefs();
     seenIds.clear(); firstRenderDone = false;
     scoreAll(); render();
+    $('#countSub').textContent = selfRefs.length > 1 ? ('ค้นหาจากเซลฟี่ ' + selfRefs.length + ' รูป · รูปใหม่จะขึ้นเอง') : 'รูปใหม่จะขึ้นเองระหว่างงาน';
     show('#stepResults');
     startPolling();
   }
@@ -280,8 +325,9 @@
   $('#selfieInput').onchange = function () { if (this.files && this.files[0]) handleSelfie(this.files[0]); };
   $('#btnRetake').onclick = function () {
     try { localStorage.removeItem(LS_KEY); } catch (e) {}
-    me = null; show('#stepStart'); refreshBtn();
+    me = null; selfRefs = []; selfImg = ''; addingSelfie = false; show('#stepStart'); refreshBtn();
   };
+  $('#btnAddSelfie').onclick = function () { addingSelfie = true; $('#selfieInput').value = ''; $('#selfieInput').click(); };
   $('#showMaybe').onchange = render;
 
   var saved = null;
@@ -289,8 +335,9 @@
 
   fetchIndex().then(function () {
     indexOk = true; refreshBtn();
-    if (saved && saved.d) {
-      me = F.decode(saved.d); $('#meImg').src = saved.img || ''; showResults();
+    var ds = saved && (saved.ds || (saved.d ? [saved.d] : null));
+    if (ds && ds.length) {
+      selfRefs = ds.map(F.decode); selfImg = saved.img || ''; $('#meImg').src = selfImg; showResults();
     }
   }).catch(function (e) {
     fail(e.message === 'not_found' ? 'ไม่พบงานนี้ กรุณาสแกน QR code ที่บูธอีกครั้ง' : 'เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
