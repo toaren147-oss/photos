@@ -1,353 +1,2007 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#111111">
-<title>TAOREN — รูปของคุณ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Photobooth">
+<title>Self Photobooth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">
 <style>
-  :root { --ink:#111; --muted:#777; --line:#e8e5e0; --bg:#faf9f7; --accent:#b08d57; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:'IBM Plex Sans Thai',system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
-  header { background:var(--ink); color:#fff; text-align:center; padding:26px 16px 22px; }
-  .brand { letter-spacing:.42em; font-weight:500; font-size:20px; padding-left:.42em; }
-  .event { font-weight:300; font-size:15px; opacity:.8; margin-top:6px; }
-  main { max-width:760px; margin:0 auto; padding:22px 16px 60px; }
-  .panel { background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px; text-align:center; }
-  h1 { font-size:21px; font-weight:500; margin:4px 0 8px; }
-  p { color:var(--muted); line-height:1.65; font-size:14px; margin:6px 0; }
-  .consent { display:flex; gap:10px; text-align:left; font-size:13px; color:#444; background:#f6f3ee; border-radius:12px; padding:12px 14px; margin:16px 0; line-height:1.6; }
-  .consent input { width:20px; height:20px; flex:0 0 auto; margin-top:2px; accent-color:var(--ink); }
-  .btn { display:block; width:100%; font:inherit; font-size:17px; font-weight:500; padding:15px; border-radius:14px; border:0; background:var(--ink); color:#fff; cursor:pointer; }
-  .btn:disabled { opacity:.35; }
-  a.btn { text-decoration:none; text-align:center; }
-  .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--ink); font-size:15px; padding:11px; }
-  .loading { font-size:13px; color:var(--muted); margin-top:12px; min-height:20px; }
-  .me { display:flex; align-items:center; gap:14px; text-align:left; }
-  .me img { width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); }
-  .me b { font-size:18px; font-weight:500; display:block; }
-  .me span { font-size:13px; color:var(--muted); }
-  .bar { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 6px; }
-  .bar .btn { flex:1 1 45%; }
-  .toggle { display:flex; align-items:center; justify-content:center; gap:8px; font-size:13px; color:var(--muted); margin:10px 0 0; }
-  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-top:16px; }
-  @media (min-width:600px) { .grid { grid-template-columns:repeat(3,1fr); } }
-  .grid button { padding:0; border:0; background:#eee; border-radius:10px; overflow:hidden; aspect-ratio:3/4; cursor:pointer; position:relative; }
-  .grid img { width:100%; height:100%; object-fit:cover; display:block; }
-  .grid .maybe::after { content:'อาจเป็นคุณ'; position:absolute; left:6px; top:6px; font-size:11px; background:rgba(255,255,255,.9); padding:1px 7px; border-radius:8px; color:#555; }
-  .grid .new::before { content:'ใหม่'; position:absolute; right:6px; top:6px; font-size:11px; background:var(--accent); color:#fff; padding:1px 7px; border-radius:8px; z-index:1; }
-  .empty { text-align:center; padding:30px 10px; }
-  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); margin-top:12px; }
-  .live i { width:8px; height:8px; border-radius:50%; background:#3a9a5f; animation:blink 1.6s infinite; }
-  @keyframes blink { 50% { opacity:.3; } }
-  .spinner { width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--ink); border-radius:50%; animation:spin .9s linear infinite; margin:16px auto; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  #viewer { position:fixed; inset:0; background:rgba(0,0,0,.94); display:none; flex-direction:column; z-index:20; }
-  #viewer.show { display:flex; }
-  #viewer .img { flex:1; display:flex; align-items:center; justify-content:center; padding:12px; min-height:0; }
-  #viewer img { max-width:100%; max-height:100%; object-fit:contain; -webkit-touch-callout:default; }
-  #viewer .tools { display:flex; gap:10px; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); }
-  #viewer .tools a, #viewer .tools button { flex:1; text-align:center; text-decoration:none; font:inherit; font-size:15px; padding:13px; border-radius:12px; border:1px solid #fff; background:transparent; color:#fff; }
-  #viewer .tools a { background:#fff; color:#111; }
-  #viewer .tip { color:#aaa; font-size:12px; text-align:center; }
-  .hidden { display:none !important; }
-  footer { text-align:center; font-size:11px; color:#aaa; padding:0 16px 30px; letter-spacing:.1em; }
+:root{--bg:#0f0e0d;--ink:#f6f2ea;--muted:#a39d93;--accent:#f06a40;--card:#1c1a18;--line:#34312c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif;overflow:hidden;user-select:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 3vw}
+.screen.on{display:flex}
+h1{font-size:clamp(32px,6vw,84px);margin:0;text-align:center;line-height:1.15;letter-spacing:-.01em}
+.sub{font-size:clamp(18px,2.4vw,32px);color:var(--muted);text-align:center;margin:0}
+.big{font:inherit;font-size:clamp(22px,3vw,40px);font-weight:600;border:0;border-radius:999px;padding:.6em 1.6em;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(240,106,64,.35)}
+.big.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.pulse{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+/* attract */
+#attract{cursor:pointer}
+#attractPrev{height:52vh;max-width:80vw;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+/* choose */
+.choices{display:flex;gap:3vw;flex-wrap:wrap;justify-content:center}
+.choice{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:2vh 1.6vw;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1.4vh;transition:.15s}
+.choice:hover,.choice:active{border-color:var(--accent);transform:translateY(-4px)}
+.choice canvas{height:42vh;border-radius:10px;display:block}
+.choice b{font-size:clamp(20px,2.6vw,34px)}
+/* shoot */
+#shoot{gap:2vh}
+.stageWrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+#stage{max-height:100%;max-width:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(34vh,40vw);font-weight:700;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.6);pointer-events:none}
+#count.tick{animation:tick 1s ease-out}
+@keyframes tick{0%{transform:scale(1.5);opacity:0}20%{transform:scale(1);opacity:1}100%{opacity:.85}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.shootBar{display:flex;gap:2vw;align-items:center;min-height:9vh}
+#shotLabel{font-size:clamp(18px,2.4vw,30px);color:var(--muted)}
+/* review */
+#reviewImg{flex:1;min-height:0;max-width:92vw;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.btns{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}
+#autoNote{font-size:16px;color:var(--muted)}
+/* settings */
+#settings{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:20;user-select:text}
+#settings.on{display:flex}
+.panel{background:#191715;border:1px solid var(--line);border-radius:16px;width:min(880px,96vw);max-height:92vh;overflow:auto;padding:22px;font-size:15px}
+.panel h2{margin:0 0 4px;font-size:22px}
+.panel h3{margin:22px 0 10px;font-size:15px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.f input,.f select{font:inherit;font-size:15px;color:var(--ink);background:#25221f;border:1px solid var(--line);border-radius:8px;padding:8px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+.btn{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:#25221f;border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fr{background:#25221f;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:13px}
+.fr canvas{width:100%;border-radius:8px;background:repeating-conic-gradient(#444 0 25%,#333 0 50%) 0 0/14px 14px}
+.fr .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.note{font-size:13px;color:var(--muted)}
+.foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:22px;position:sticky;bottom:-22px;background:#191715;padding:12px 0}
+#camPrev{width:220px;border-radius:8px;background:#000}
+.ok{color:#5fd18b}.warn{color:#f2b84b}
+#hint{position:fixed;left:12px;bottom:10px;font-size:12px;color:#5a554e}
+#corner{position:fixed;left:0;top:0;width:70px;height:70px;z-index:10}
+#toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:10px;font-size:15px;opacity:0;transition:.2s;z-index:30;pointer-events:none}
+#toast.on{opacity:1}
 </style>
-<script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
-<script src="face.js"></script>
 </head>
 <body>
-<header>
-  <div class="brand" id="brand">TAOREN</div>
-  <div class="event" id="eventName">&nbsp;</div>
-</header>
+<div id="corner" title="แตะ 5 ครั้งเพื่อเปิดการตั้งค่า"></div>
 
-<main>
-  <!-- ขั้นที่ 1: ยินยอม + ถ่ายเซลฟี่ -->
-  <section class="panel" id="stepStart">
-    <h1>ค้นหารูปของคุณ</h1>
-    <p>ถ่ายเซลฟี่ 1 รูป ระบบจะค้นหารูปทุกรูปในงานที่มีคุณอยู่<br><b>ทำหน้าแบบเดียวกับตอนถ่ายที่บูธ เช่น ยิ้ม จะหาเจอง่ายขึ้น</b></p>
-    <label class="consent">
-      <input type="checkbox" id="consent">
-      <span>ฉันยินยอมให้ระบบใช้ภาพใบหน้าของฉันเพื่อค้นหารูปในงานนี้เท่านั้น ภาพเซลฟี่จะถูกประมวลผลบนมือถือของฉันและจะไม่ถูกอัปโหลดหรือเก็บไว้ที่เซิร์ฟเวอร์</span>
-    </label>
-    <button class="btn" id="btnSelfie" disabled>📷 ถ่ายเซลฟี่</button>
-    <input type="file" id="selfieInput" accept="image/*" capture="user" class="hidden">
-    <div class="loading" id="loadMsg">กำลังเตรียมระบบจดจำใบหน้า…</div>
-    <a class="btn ghost album-link hidden" target="_blank" rel="noopener" style="margin-top:14px">ดูรูปทั้งหมดของงาน</a>
-  </section>
+<!-- 1. attract -->
+<section class="screen on" id="attract">
+  <h1 id="attractTitle">PHOTOBOOTH</h1>
+  <canvas id="attractPrev" width="10" height="10"></canvas>
+  <button class="big pulse">แตะเพื่อเริ่มถ่ายรูป</button>
+</section>
 
-  <!-- ขั้นที่ 2: กำลังค้นหา -->
-  <section class="panel hidden" id="stepSearching">
-    <div class="spinner"></div>
-    <p id="searchMsg">กำลังค้นหารูปของคุณ…</p>
-  </section>
+<!-- 2. choose frame -->
+<section class="screen" id="choose">
+  <h1>เลือกเฟรม</h1>
+  <div class="choices" id="choices"></div>
+  <button class="big ghost" id="chooseBack">ย้อนกลับ</button>
+</section>
 
-  <!-- ขั้นที่ 3: ผลลัพธ์ -->
-  <section class="hidden" id="stepResults">
-    <div class="panel">
-      <div class="me">
-        <img id="meImg" alt="">
-        <div><b id="countText"></b><span id="countSub">รูปใหม่จะขึ้นเองระหว่างงาน</span></div>
-      </div>
-      <div class="bar">
-        <button class="btn ghost" id="btnAddSelfie">+ เพิ่มเซลฟี่ (เช่น ยิ้ม)</button>
-        <button class="btn ghost" id="btnRetake">ถ่ายเซลฟี่ใหม่</button>
-        <a class="btn ghost album-link hidden" target="_blank" rel="noopener">ดูรูปทั้งหมดของงาน</a>
-      </div>
-      <label class="toggle"><input type="checkbox" id="showMaybe"> แสดงรูปที่อาจจะเป็นคุณด้วย</label>
-      <div class="live"><i></i> กำลังติดตามรูปใหม่</div>
+<!-- 3. shoot -->
+<section class="screen" id="shoot">
+  <div class="stageWrap"><canvas id="stage" width="1440" height="2159"></canvas><div id="count"></div></div>
+  <div class="shootBar">
+    <span id="shotLabel"></span>
+    <button class="big" id="btnGo">พร้อมแล้ว เริ่มถ่าย!</button>
+  </div>
+</section>
+
+<!-- 4. review -->
+<section class="screen" id="review">
+  <img id="reviewImg" alt="">
+  <div class="btns">
+    <button class="big ghost" id="btnRetake">ถ่ายใหม่</button>
+    <button class="big" id="btnOk">ใช้รูปนี้</button>
+  </div>
+  <div id="autoNote"></div>
+</section>
+
+<!-- 5. done -->
+<section class="screen" id="done">
+  <h1 id="doneTitle">ขอบคุณค่ะ!</h1>
+  <p class="sub" id="doneMsg">สแกนหน้าเพื่อดูรูปของคุณได้เลย</p>
+  <div id="doneQRBox" style="display:none;flex-direction:column;align-items:center;gap:1.5vh">
+    <canvas id="doneQR" style="width:min(42vh,70vw);height:auto;border-radius:16px;background:#fff;padding:2vh"></canvas>
+    <p class="sub" id="doneQRCap">สแกนเพื่อโหลดรูปของคุณ</p>
+  </div>
+  <button class="big ghost" id="btnDone" style="display:none">เสร็จแล้ว</button>
+</section>
+
+<div id="flash"></div>
+<div id="toast"></div>
+<div id="hint">แตะมุมซ้ายบน 5 ครั้ง (หรือกด S) = ตั้งค่า</div>
+
+<!-- settings -->
+<div id="settings">
+  <div class="panel">
+    <h2>ตั้งค่าตู้ถ่ายรูป</h2>
+    <p class="note">ตั้งค่าครั้งเดียว ระบบจำไว้ในเครื่องนี้ · เปิดด้วย Chrome บนคอมพิวเตอร์</p>
+
+    <h3>กล้อง</h3>
+    <div class="g">
+      <label class="f">กล้อง<select id="sCam"></select><button class="btn" id="sCamRefresh" type="button" style="margin-top:4px">รีเฟรชรายการกล้อง (หลังเสียบกล้อง)</button></label>
+      <label class="f">ความละเอียดที่ขอจากกล้อง<select id="sRes"><option value="1080">1920×1080</option><option value="2160" selected>3840×2160 (4K ถ้ากล้องรองรับ)</option></select></label>
+      <label class="f">หมุนภาพ (ถ้าตั้งกล้องแนวตั้ง)<select id="sRot"><option value="0">ไม่หมุน</option><option value="90">หมุนขวา 90°</option><option value="270">หมุนซ้าย 90°</option><option value="180">กลับหัว 180°</option></select></label>
+      <label class="f">ตำแหน่งครอป<select id="sFocus"><option value="0.5">กึ่งกลาง</option><option value="0.35" selected>ค่อนบน</option></select></label>
     </div>
-    <div class="grid" id="grid"></div>
-    <div class="empty hidden" id="emptyMsg">
-      <p>ยังไม่พบรูปของคุณ<br>ถ้าเพิ่งถ่าย รอสักครู่ รูปจะขึ้นเองอัตโนมัติ<br>หรือกด <b>เพิ่มเซลฟี่</b> แล้วทำหน้าแบบเดียวกับตอนถ่ายที่บูธ เช่น ยิ้ม ในที่แสงสว่าง ไม่สวมแว่นดำ</p>
+    <div class="g" style="margin-top:10px;align-items:center">
+      <label class="chk"><input type="checkbox" id="sMirror" checked> จอแสดงภาพแบบกระจก</label>
+      <label class="chk"><input type="checkbox" id="sSaveMirror" checked> บันทึกรูปแบบกระจก (เหมือนที่เห็นบนจอ)</label>
+      <div style="display:flex;gap:10px;align-items:center"><video id="camPrev" muted playsinline></video><span class="note" id="camInfo"></span></div>
     </div>
-  </section>
 
-  <section class="panel hidden" id="stepError">
-    <h1>ไม่พบงานนี้</h1>
-    <p id="errorMsg">กรุณาสแกน QR code ที่บูธอีกครั้ง</p>
-  </section>
-</main>
-<footer id="footer">PHOTOS BY TAOREN</footer>
+    <h3>เฟรม (PNG 1440×2159 เจาะช่องโปร่งใส)</h3>
+    <div class="frames" id="frameCards"></div>
 
-<div id="viewer">
-  <div class="img"><img id="viewerImg" alt=""></div>
-  <div class="tip">iPhone: กดค้างที่รูป แล้วเลือก "บันทึกไปยังรูปภาพ"</div>
-  <div class="tools">
-    <button id="btnClose">ปิด</button>
-    <a id="btnDownload" href="#" target="_blank" rel="noopener">ดาวน์โหลด</a>
+    <h3>จังหวะการถ่าย</h3>
+    <div class="g">
+      <label class="f">นับถอยหลัง (วินาที)<input type="number" id="sCount" value="3" min="1" max="10"></label>
+      <label class="f">พักระหว่างช็อต (วินาที)<input type="number" id="sGap" value="1.5" step="0.5" min="0.5" max="10"></label>
+      <label class="f">เริ่มถ่ายเองถ้าไม่กดปุ่ม (วินาที)<input type="number" id="sAutoStart" value="10" min="0" max="60"></label>
+      <label class="f">ยืนยันรูปเองถ้าไม่กด (วินาที)<input type="number" id="sAutoOk" value="20" min="0" max="120"></label>
+      <label class="f">ถ่ายใหม่ได้กี่ครั้ง<input type="number" id="sRetakes" value="1" min="0" max="5"></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="sSound" checked> เสียงชัตเตอร์</label>
+    </div>
+
+    <h3>บันทึกไฟล์</h3>
+    <div class="g">
+      <div class="f">โฟลเดอร์ปลายทาง<div style="display:flex;gap:8px;align-items:center"><button class="btn" id="sPickOut">เลือกโฟลเดอร์</button><span id="sOutName" class="note">ยังไม่ได้เลือก (จะดาวน์โหลดลง Downloads)</span></div></div>
+      <label class="f">ชื่อไฟล์ขึ้นต้นด้วย<input id="sPrefix" value="booth"></label>
+      <label class="f">คุณภาพ JPG<select id="sQ"><option value="0.88">0.88</option><option value="0.92" selected>0.92</option><option value="0.97">0.97</option></select></label>
+      <label class="chk" style="align-self:end"><input type="checkbox" id="sRaw"> เก็บรูปเดี่ยวแต่ละช็อตด้วย (โฟลเดอร์ raw)</label>
+    </div>
+
+    <h3>ส่งรูปขึ้น Google Drive (จำเป็นสำหรับ iPad)</h3>
+    <div class="g">
+      <label class="f" style="grid-column:1/-1">Web App URL (จาก Apps Script)<input id="sUpUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <label class="f">รหัสลับ<input id="sUpKey" type="password"></label>
+      <label class="f">ลิงก์โฟลเดอร์ Drive ของงาน<input id="sUpFolder" placeholder="เว้นว่าง = ใช้โฟลเดอร์ในสคริปต์"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="sUpTest">ทดสอบการเชื่อมต่อ</button><button class="btn" id="sUpFlush">ส่งรูปที่ค้างอยู่ตอนนี้</button></div>
+      <span class="note" id="sUpStatus" style="grid-column:1/-1"></span>
+      <span class="note" style="grid-column:1/-1">เมื่อใส่ URL แล้ว: ทุกรูปส่งขึ้น Drive และหน้าขอบคุณจะโชว์ QR ของรูปนั้นรูปเดียว · ถ้าเน็ตหลุด รูปจะเก็บไว้ในเครื่องแล้วส่งให้เองเมื่อเน็ตกลับมา</span>
+    </div>
+
+    <h3>จอแขก และจอรับ QR</h3>
+    <div class="g">
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sQrElsewhere"> ส่ง QR ไปที่ "จอรับ QR" แทนการโชว์บนจอตู้ (ลูกค้าคนต่อไปถ่ายต่อได้ทันที)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" id="sOpenGuest">เปิดจอแขก (หน้าต่างใหม่)</button><button class="btn" id="sOpenQR">เปิดจอรับ QR (หน้าต่างใหม่)</button></div>
+      <span class="note" style="grid-column:1/-1">บนคอมเครื่องเดียวกัน: กดปุ่มด้านบน แล้วลากหน้าต่างไปจอที่ 2 / 3 และดับเบิลคลิกให้เต็มจอ รูปจะขึ้นทันที<br>
+      บนอีกเครื่อง (ทีวี, iPad อีกเครื่อง, โน้ตบุ๊ก): เปิดลิงก์ด้านล่าง แล้วใส่ข้อมูล Drive ชุดเดียวกัน (ต้องเปิดส่งรูปขึ้น Drive) — รูปขึ้นภายใน ~5–10 วินาที</span>
+      <span class="note" style="grid-column:1/-1;word-break:break-all">จอแขก: <b id="sUrlGuest"></b><br>จอรับ QR: <b id="sUrlQR"></b></span>
+    </div>
+
+    <h3>QR Code</h3>
+    <div class="g">
+      <label class="f" style="grid-column:1/-1">ลิงก์ — พิมพ์ {file} ตรงที่ให้แทนด้วยชื่อไฟล์<input id="sQrLink" placeholder="https://your-site.com/photo/{file}"></label>
+      <span class="note" style="grid-column:1/-1">ถ้าเปิดส่งขึ้น Drive ไว้ หน้าขอบคุณจะใช้ลิงก์รูปจาก Drive ก่อน ลิงก์ช่องนี้ใช้เป็นสำรองตอนส่งไม่สำเร็จ และใช้กับ QR ที่พิมพ์ลงบนรูป</span>
+      <label class="chk"><input type="checkbox" id="sQrScreen" checked> แสดง QR บนจอหลังถ่ายเสร็จ</label>
+      <label class="chk"><input type="checkbox" id="sQrStamp"> ใส่ QR ลงบนรูปด้วย</label>
+      <label class="f">ตำแหน่งบนรูป<select id="sQrPos"><option value="br">ขวาล่าง</option><option value="bl">ซ้ายล่าง</option><option value="bc">กลางล่าง</option><option value="tr">ขวาบน</option></select></label>
+      <label class="f">ขนาดบนรูป<select id="sQrSize"><option value="10">เล็ก</option><option value="13" selected>กลาง</option><option value="17">ใหญ่</option></select></label>
+      <label class="f">ข้อความใต้ QR<input id="sQrCap" value="สแกนเพื่อโหลดรูป"></label>
+      <label class="f">แสดงหน้า QR นาน (วินาที)<input type="number" id="sQrHold" value="30" min="5" max="180"></label>
+      <span class="note" style="grid-column:1/-1;word-break:break-all">ลิงก์ของรูปแรกจะเป็น: <b id="sQrEx">—</b></span>
+    </div>
+
+    <h3>ข้อความบนจอ</h3>
+    <div class="g">
+      <label class="f">หัวข้อหน้าแรก<input id="sTitle" value="PHOTOBOOTH"></label>
+      <label class="f">หัวข้อหลังถ่ายเสร็จ<input id="sDoneTitle" value="ขอบคุณค่ะ!"></label>
+      <label class="f" style="grid-column:1/-1">ข้อความหลังถ่ายเสร็จ<input id="sDoneMsg" value="สแกนหน้าเพื่อดูรูปของคุณได้เลย"></label>
+    </div>
+
+    <div class="foot">
+      <button class="btn" id="sFull">เต็มจอ</button>
+      <button class="btn pri" id="sClose">บันทึกและเริ่มใช้งาน</button>
+    </div>
   </div>
 </div>
 
 <script>
-(function () {
-  var CFG = window.TAOREN || {};
-  var F = window.TaorenFace;
-  var $ = function (s) { return document.querySelector(s); };
-  var MATCH = CFG.MATCH_THRESHOLD || 0.5;
-  var MAYBE = CFG.MAYBE_THRESHOLD || 0.56;
-  var POLL_MS = 15000;
+/* QR encoder: "QRCode for JavaScript" by Kazuhiko Arase (MIT), as vendored in qrcode-terminal (Apache-2.0). */
+var QRLib=(function(){var M={};function req(n){return M[n.replace("./","")];}
+M["QRMode"]=(function(){var module={exports:{}};var exports=module.exports;
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
 
-  if (CFG.BRAND) { $('#brand').textContent = CFG.BRAND; $('#footer').textContent = 'PHOTOS BY ' + CFG.BRAND; }
+return module.exports;})();
+M["QRMath"]=(function(){var module={exports:{}};var exports=module.exports;
+var QRMath = {
 
-  var code = (new URLSearchParams(location.search).get('e') || '').trim().toLowerCase();
-  var LS_KEY = 'taoren_me_' + code;
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
 
-  var photos = [];      // { id, t, faces: Float32Array[], best: number }
-  var total = 0;        // จำนวนแถวที่โหลดแล้ว
-  var me = null;        // descriptor ทั้งหมดที่ใช้ค้นหา (เซลฟี่ + หน้าที่เรียนรู้จากรูปที่มั่นใจ)
-  var selfRefs = [];    // เซลฟี่ที่ลูกค้าถ่าย (หลายรูปได้ เช่น หน้านิ่ง + ยิ้ม)
-  var selfImg = '';
-  var addingSelfie = false;
-  var STRONG = Math.min(MATCH - 0.05, 0.4);  // รูปที่มั่นใจมาก ใช้เรียนรู้หน้าเพิ่ม
-  var MAX_REFS = 12;
-  var seenIds = new Set();
-  var firstRenderDone = false;
-  var polling = null;
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
 
-  function show(id) {
-    ['#stepStart', '#stepSearching', '#stepResults', '#stepError'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
-  }
-  function fail(msg) { $('#errorMsg').textContent = msg; show('#stepError'); }
+module.exports = QRMath;
 
-  function thumbUrl(id, w) { return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w; }
-  function altUrl(id, w) { return 'https://lh3.googleusercontent.com/d/' + id + '=w' + w; }
-  function downloadUrl(id) { return 'https://drive.google.com/uc?export=download&id=' + id; }
+return module.exports;})();
+M["QRPolynomial"]=(function(){var module={exports:{}};var exports=module.exports;
+var QRMath = req('./QRMath');
 
-  async function fetchIndex() {
-    var res = await fetch(CFG.API_URL + '?e=' + encodeURIComponent(code) + '&since=' + total, { cache: 'no-store' });
-    var j = await res.json();
-    if (!j.ok) throw new Error(j.error || 'error');
-    $('#eventName').textContent = j.name || '';
-    document.querySelectorAll('.album-link').forEach(function (a) {
-      var ok = typeof j.album === 'string' && j.album.indexOf('https://') === 0;
-      if (ok) a.href = j.album;
-      a.classList.toggle('hidden', !ok);
-    });
-    document.title = (CFG.BRAND || 'TAOREN') + ' — ' + (j.name || 'รูปของคุณ');
-    j.photos.forEach(function (p) {
-      photos.push({ id: p[0], t: p[1], faces: p[2] ? p[2].split('|').filter(Boolean).map(F.decode) : [], best: Infinity });
-    });
-    total = j.total;
-    return j.photos.length;
-  }
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
 
-  function scoreOne(p) {
-    var best = Infinity, face = -1;
-    for (var i = 0; i < p.faces.length; i++) {
-      for (var r = 0; r < me.length; r++) {
-        var d = F.distance(me[r], p.faces[i]);
-        if (d < best) { best = d; face = i; }
-      }
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+return module.exports;})();
+M["QRMaskPattern"]=(function(){var module={exports:{}};var exports=module.exports;
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+return module.exports;})();
+M["QRErrorCorrectLevel"]=(function(){var module={exports:{}};var exports=module.exports;
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+return module.exports;})();
+M["QR8bitByte"]=(function(){var module={exports:{}};var exports=module.exports;
+var QRMode = req('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+return module.exports;})();
+M["QRBitBuffer"]=(function(){var module={exports:{}};var exports=module.exports;
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+return module.exports;})();
+M["QRUtil"]=(function(){var module={exports:{}};var exports=module.exports;
+var QRMode = req('./QRMode');
+var QRPolynomial = req('./QRPolynomial');
+var QRMath = req('./QRMath');
+var QRMaskPattern = req('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
     }
-    p.best = best; p.bestFace = face;
-  }
 
-  // เรียนรู้หน้าเพิ่มจากรูปที่มั่นใจมาก (เช่น หน้ายิ้ม หน้าเอียง) แล้วค้นหาซ้ำ ได้รูปที่สีหน้าต่างจากเซลฟี่เพิ่มขึ้น
-  function learn() {
-    for (var round = 0; round < 2 && me.length < MAX_REFS; round++) {
-      var added = 0;
-      photos.forEach(function (p) {
-        if (me.length >= MAX_REFS || !(p.best < STRONG) || p.bestFace < 0) return;
-        var f = p.faces[p.bestFace], near = Infinity;
-        me.forEach(function (r) { var d = F.distance(r, f); if (d < near) near = d; });
-        if (near > 0.12 && near < STRONG) { me.push(f); added++; }
-      });
-      if (!added) break;
-      photos.forEach(function (p) { if (p.faces.length) scoreOne(p); });
+};
+
+module.exports = QRUtil;
+
+return module.exports;})();
+M["QRRSBlock"]=(function(){var module={exports:{}};var exports=module.exports;
+var QRErrorCorrectLevel = req('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+return module.exports;})();
+M["index"]=(function(){var module={exports:{}};var exports=module.exports;
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = req('./QR8bitByte');
+var QRUtil = req('./QRUtil');
+var QRPolynomial = req('./QRPolynomial');
+var QRRSBlock = req('./QRRSBlock');
+var QRBitBuffer = req('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+return module.exports;})();
+return {QRCode:M["index"],ECL:M["QRErrorCorrectLevel"]};})();
+</script>
+<script>
+/* ---- QR helpers (shared) ---- */
+function qrCanvas(text, px){
+  const q = new QRLib.QRCode(-1, QRLib.ECL.M); q.addData(unescape(encodeURIComponent(text))); q.make();
+  const n = q.getModuleCount(), quiet = 2, cells = n + quiet*2, s = Math.max(1, Math.floor(px/cells));
+  const c = document.createElement('canvas'); c.width = c.height = s*cells; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.fillStyle = '#000';
+  for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect((k+quiet)*s, (r+quiet)*s, s, s);
+  return c;
+}
+function qrLink(tpl, file){
+  const name = file.replace(/\.[^.]+$/, '');
+  return String(tpl||'').split('{file}').join(encodeURIComponent(file)).split('{name}').join(encodeURIComponent(name));
+}
+function stampQR(ctx, W, H, link, pos, pct, caption){
+  const size = Math.round(W*pct/100), pad = Math.round(size*0.07), m = Math.round(Math.min(W,H)*0.03);
+  const capH = caption ? Math.round(size*0.17) : 0, pw = size+pad*2, ph = size+pad*2+capH;
+  const x = pos==='bl' ? m : pos==='bc' ? Math.round((W-pw)/2) : W-pw-m;
+  const y = pos==='tr' ? m : H-ph-m;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = pad; ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x,y,pw,ph,pad) : ctx.rect(x,y,pw,ph); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  const qc = qrCanvas(link, size*2); ctx.imageSmoothingEnabled = false; ctx.drawImage(qc, x+pad, y+pad, size, size); ctx.imageSmoothingEnabled = true;
+  if(caption){ ctx.fillStyle = '#222'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let f = capH*0.62; ctx.font = `600 ${f}px "IBM Plex Sans Thai",sans-serif`;
+    while(f>6 && ctx.measureText(caption).width > pw-pad){ f*=0.92; ctx.font = `600 ${f}px "IBM Plex Sans Thai",sans-serif`; }
+    ctx.fillText(caption, x+pw/2, y+pad+size+capH*0.45); }
+  ctx.restore();
+}
+
+</script>
+<script>
+(() => {
+const W0 = 1440, H0 = 2159;
+const $ = id => document.getElementById(id);
+let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),3000); }
+
+/* ---------- storage ---------- */
+const LS = { get(k,d){ try{ const v=localStorage.getItem('booth.'+k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{ localStorage.setItem('booth.'+k, JSON.stringify(v)); }catch(e){} } };
+const PAGE_SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const MODE = (window.name==='taoGuest' || location.hash==='#guest') ? 'guest' : (window.name==='taoQR' || location.hash==='#qr') ? 'qr' : 'booth';
+if(MODE !== 'booth'){ runScreen(MODE); return; }
+
+let dbp=null;
+function idb(){ if(dbp) return dbp; dbp=new Promise(res=>{ try{ const r=indexedDB.open('autoframe',1); r.onupgradeneeded=()=>r.result.createObjectStore('frames'); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null);}catch(e){res(null);} }); return dbp; }
+async function idbPut(k,v){ const db=await idb(); if(!db) return; try{ db.transaction('frames','readwrite').objectStore('frames').put(v,k);}catch(e){} }
+async function idbGet(k){ const db=await idb(); if(!db) return null; return new Promise(res=>{ try{ const q=db.transaction('frames').objectStore('frames').get(k); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null);}catch(e){res(null);} }); }
+async function idbDel(k){ const db=await idb(); if(!db) return; try{ db.transaction('frames','readwrite').objectStore('frames').delete(k);}catch(e){} }
+
+/* ---------- settings ---------- */
+const SETTINGS = ['sQrElsewhere','sUpUrl','sUpKey','sUpFolder','sQrLink','sQrScreen','sQrStamp','sQrPos','sQrSize','sQrCap','sQrHold','sRes','sRot','sFocus','sMirror','sSaveMirror','sCount','sGap','sAutoStart','sAutoOk','sRetakes','sSound','sPrefix','sQ','sRaw','sTitle','sDoneTitle','sDoneMsg'];
+function loadSettings(){ SETTINGS.forEach(id=>{ const el=$(id), v=LS.get(id,null); if(v==null) return; if(el.type==='checkbox') el.checked=v; else el.value=v; }); }
+function saveSettings(){ SETTINGS.forEach(id=>{ const el=$(id); LS.set(id, el.type==='checkbox'?el.checked:el.value); }); }
+const S = { num:id=>+$(id).value, on:id=>$(id).checked, str:id=>$(id).value };
+
+/* ---------- frames ---------- */
+function defaultSlots(n){ const m=80,g=40;
+  if(n===1) return [{x:m,y:m,w:W0-2*m,h:1700}];
+  if(n===2){ const h=850; return [{x:m,y:m,w:W0-2*m,h},{x:m,y:m+h+g,w:W0-2*m,h}]; }
+  const w=(W0-2*m-g)/2,h=820; return [{x:m,y:m,w,h},{x:m+w+g,y:m,w,h},{x:m,y:m+h+g,w,h},{x:m+w+g,y:m+h+g,w,h}]; }
+const T = {}; ['1','2','4'].forEach(k=>T[k]={frame:null,W:W0,H:H0,slots:defaultSlots(+k),detected:false,enabled:true});
+function detectSlots(img){
+  const W=img.width,H=img.height; const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(img,0,0); const d=x.getImageData(0,0,W,H).data;
+  const isT=(px,py)=>d[(py*W+px)*4+3]<128; const s=4,w2=Math.ceil(W/s),h2=Math.ceil(H/s); const m=new Uint8Array(w2*h2);
+  for(let yy=0;yy<h2;yy++) for(let xx=0;xx<w2;xx++) m[yy*w2+xx]=isT(Math.min(W-1,xx*s+2),Math.min(H-1,yy*s+2))?1:0;
+  const lab=new Int32Array(w2*h2); const st=new Int32Array(w2*h2); let nx=0; const comps=[];
+  for(let i=0;i<m.length;i++){ if(!m[i]||lab[i]) continue; nx++; let sp=0; st[sp++]=i; lab[i]=nx; let x0=1e9,y0=1e9,x1=-1,y1=-1,cnt=0;
+    while(sp){ const j=st[--sp]; const jx=j%w2, jy=(j-jx)/w2; cnt++; if(jx<x0)x0=jx; if(jx>x1)x1=jx; if(jy<y0)y0=jy; if(jy>y1)y1=jy;
+      for(const k of [jx>0?j-1:-1, jx<w2-1?j+1:-1, jy>0?j-w2:-1, jy<h2-1?j+w2:-1]) if(k>=0&&m[k]&&!lab[k]){ lab[k]=nx; st[sp++]=k; } }
+    comps.push({x0,y0,x1,y1,cnt}); }
+  let out=comps.filter(o=>o.cnt*s*s>=W*H*0.005).map(o=>{ let L=o.x0*s,R=Math.min(W-1,(o.x1+1)*s-1),Tt=o.y0*s,B=Math.min(H-1,(o.y1+1)*s-1);
+    const cx=Math.round((L+R)/2), cy=Math.round((Tt+B)/2);
+    if(isT(cx,cy)){ while(L>0&&isT(L-1,cy))L--; while(L<R&&!isT(L,cy))L++; while(R<W-1&&isT(R+1,cy))R++; while(R>L&&!isT(R,cy))R--;
+      while(Tt>0&&isT(cx,Tt-1))Tt--; while(Tt<B&&!isT(cx,Tt))Tt++; while(B<H-1&&isT(cx,B+1))B++; while(B>Tt&&!isT(cx,B))B--; }
+    return {x:L,y:Tt,w:R-L+1,h:B-Tt+1}; });
+  out.sort((a,b)=>a.y-b.y); const rows=[]; for(const r of out){ const row=rows.find(rw=>Math.abs(rw[0].y-r.y)<Math.min(rw[0].h,r.h)*0.3); row?row.push(r):rows.push([r]); }
+  return rows.flatMap(rw=>rw.sort((a,b)=>a.x-b.x));
+}
+async function loadFrame(k, blob, saved){ const img=await createImageBitmap(blob); const t=T[k]; t.frame=img; t.W=img.width; t.H=img.height;
+  if(saved&&saved.length){ t.slots=saved; t.detected=true; } else { const s=detectSlots(img); t.detected=s.length>0; t.slots=s.length?s:defaultSlots(+k); } }
+function enabledKeys(){ return ['1','2','4'].filter(k=>T[k].enabled); }
+
+/* thumbnail of a frame (with optional sample fill) */
+function drawThumb(cv, k, h){ const t=T[k]; const sc=h/t.H; cv.width=Math.round(t.W*sc); cv.height=Math.round(h); const x=cv.getContext('2d');
+  x.fillStyle='#2b2825'; x.fillRect(0,0,cv.width,cv.height);
+  t.slots.forEach((s,i)=>{ const g=x.createLinearGradient(0,s.y*sc,0,(s.y+s.h)*sc); g.addColorStop(0,'#6b6259'); g.addColorStop(1,'#3d3833'); x.fillStyle=g; x.fillRect(s.x*sc,s.y*sc,s.w*sc,s.h*sc);
+    x.fillStyle='rgba(255,255,255,.75)'; x.font=`600 ${Math.max(12,s.h*sc*0.22)}px sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(i+1,(s.x+s.w/2)*sc,(s.y+s.h/2)*sc); });
+  if(t.frame) x.drawImage(t.frame,0,0,cv.width,cv.height); }
+
+function renderFrameCards(){
+  const box=$('frameCards'); box.innerHTML='';
+  ['1','2','4'].forEach(k=>{ const t=T[k]; const d=document.createElement('div'); d.className='fr';
+    d.innerHTML=`<label class="chk"><input type="checkbox" ${t.enabled?'checked':''} data-en="${k}"> เฟรม ${k} รูป</label><canvas></canvas>
+      <span class="${t.frame?(t.detected?'ok':'warn'):'note'}">${t.frame?(t.detected?`พบ ${t.slots.length} ช่อง`:'ไม่พบช่องโปร่งใส'):'ยังไม่มีเฟรม'}</span>
+      <div class="row"><button class="btn" data-up="${k}">อัปโหลด PNG</button>${t.frame?`<button class="btn" data-rm="${k}">ลบ</button>`:''}</div>`;
+    box.appendChild(d); drawThumb(d.querySelector('canvas'),k,300); });
+}
+$('frameCards').addEventListener('click', async e=>{
+  const up=e.target.dataset.up, rm=e.target.dataset.rm;
+  if(up){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/png,image/webp';
+    inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; try{ await loadFrame(up,f); idbPut('frame'+up,f); idbPut('slots'+up,T[up].slots); renderFrameCards(); toast(T[up].detected?`เฟรม ${up} รูป: พบ ${T[up].slots.length} ช่อง`:'ไม่พบพื้นที่โปร่งใสในเฟรม'); }catch(er){ toast('เปิดไฟล์ไม่ได้'); } }; inp.click(); }
+  if(rm){ Object.assign(T[rm],{frame:null,W:W0,H:H0,slots:defaultSlots(+rm),detected:false}); idbDel('frame'+rm); idbDel('slots'+rm); renderFrameCards(); }
+});
+$('frameCards').addEventListener('change', e=>{ const k=e.target.dataset.en; if(!k) return; T[k].enabled=e.target.checked; LS.set('enabled', ['1','2','4'].filter(x=>T[x].enabled)); });
+
+/* ---------- camera ---------- */
+const video=document.createElement('video'); video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.setAttribute('muted','');
+video.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; document.body.appendChild(video);
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+let stream=null;
+async function listCams(){ try{ const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'); const sel=$('sCam'); const cur=LS.get('sCam','');
+  sel.innerHTML=ds.map((d,i)=>`<option value="${d.deviceId}">${d.label||('กล้อง '+(i+1))}</option>`).join(''); if(ds.some(d=>d.deviceId===cur)) sel.value=cur; }catch(e){} }
+async function startCam(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  const h=S.num('sRes'), w=h===2160?3840:1920; const dev=$('sCam').value;
+  try{
+    const vc = { width:{ideal:w}, height:{ideal:h}, frameRate:{ideal:30} }; if(dev) vc.deviceId={exact:dev}; else vc.facingMode='user';
+    stream=await navigator.mediaDevices.getUserMedia({audio:false, video:vc});
+  }catch(e){ $('camInfo').innerHTML='<span class="warn">เปิดกล้องไม่ได้: '+e.name+'</span>'; stream=null; return false; }
+  video.srcObject=stream; $('camPrev').srcObject=stream; await video.play().catch(()=>{}); $('camPrev').play().catch(()=>{});
+  await new Promise(r=>{ if(video.videoWidth) r(); else video.onloadedmetadata=()=>r(); });
+  $('camInfo').innerHTML=`<span class="ok">ได้ภาพ ${video.videoWidth}×${video.videoHeight}</span>`;
+  await listCams(); return true;
+}
+$('sCamRefresh').onclick=async()=>{ await listCams(); toast('พบกล้อง '+$('sCam').options.length+' ตัว'); };
+try{ navigator.mediaDevices.addEventListener('devicechange', async()=>{ await listCams(); toast('มีการเสียบ/ถอดกล้อง — เลือกกล้องในหน้าตั้งค่า'); }); }catch(e){}
+$('sCam').onchange=()=>{ LS.set('sCam',$('sCam').value); startCam(); };
+$('sRes').onchange=()=>startCam();
+
+/* draw a source (video or captured canvas) into a slot: cover-fit, rotated, mirrored */
+function drawInto(ctx, src, sw, sh, slot, rot, mirror, fy){
+  const bleed=4; const bx=slot.x-bleed, by=slot.y-bleed, bw=slot.w+bleed*2, bh=slot.h+bleed*2;
+  const swap = rot===90||rot===270; const ew=swap?sh:sw, eh=swap?sw:sh;
+  const sc=Math.max(bw/ew, bh/eh); const dw=ew*sc, dh=eh*sc;
+  const cx=bx+bw/2, cy=by+(bh-dh)*fy+dh/2;
+  ctx.save(); ctx.beginPath(); ctx.rect(bx,by,bw,bh); ctx.clip();
+  ctx.translate(cx,cy); if(mirror) ctx.scale(-1,1); ctx.rotate(rot*Math.PI/180);
+  ctx.drawImage(src, -sw*sc/2, -sh*sc/2, sw*sc, sh*sc); ctx.restore();
+}
+
+/* ---------- session state ---------- */
+let screen='attract', sess=null, rafId=0, timers=[];
+function clearTimers(){ timers.forEach(t=>clearTimeout(t)); timers.forEach(t=>clearInterval(t)); timers=[]; }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); screen=id; $('hint').style.display = id==='attract'?'':'none'; }
+function goAttract(){ clearTimers(); cancelAnimationFrame(rafId); sess=null; show('attract'); drawAttract(); }
+function drawAttract(){ const ks=enabledKeys(); const k=ks[0]||'1'; drawThumb($('attractPrev'),k, Math.round(innerHeight*0.52*devicePixelRatio)); $('attractTitle').textContent=S.str('sTitle'); }
+
+function startFlow(){
+  try{ const a=ac(); a && a.state==='suspended' && a.resume(); }catch(e){}
+  if(!stream){ toast('ยังไม่ได้เปิดกล้อง — กด S เพื่อตั้งค่า'); return; }
+  const ks=enabledKeys(); if(!ks.length){ toast('ยังไม่ได้เปิดใช้เฟรม — กด S เพื่อตั้งค่า'); return; }
+  if(ks.length===1) return startShoot(ks[0]);
+  const box=$('choices'); box.innerHTML='';
+  ks.forEach(k=>{ const d=document.createElement('div'); d.className='choice'; d.innerHTML=`<canvas></canvas><b>${k} รูป</b>`; d.onclick=()=>startShoot(k); box.appendChild(d); drawThumb(d.querySelector('canvas'),k,Math.round(innerHeight*0.42*devicePixelRatio)); });
+  show('choose'); timers.push(setTimeout(goAttract, 45000));
+}
+$('attract').onclick=()=>startFlow();
+$('chooseBack').onclick=e=>{ e.stopPropagation(); goAttract(); };
+
+function startShoot(k, retakesUsed=0){
+  clearTimers();
+  sess={k, t:T[k], shots:[], idx:0, running:false, counting:0, retakes:retakesUsed};
+  const st=$('stage'); st.width=sess.t.W; st.height=sess.t.H;
+  show('shoot'); $('count').textContent=''; $('btnGo').style.visibility='visible';
+  $('shotLabel').textContent=`${sess.t.slots.length} ช็อต · จัดท่าให้พร้อม`;
+  cancelAnimationFrame(rafId); render();
+  const a=S.num('sAutoStart'); if(a>0) timers.push(setTimeout(()=>runShots(), a*1000));
+}
+function render(){
+  if(screen!=='shoot'||!sess) return;
+  const st=$('stage'), x=st.getContext('2d'), t=sess.t, rot=S.num('sRot'), fy=S.num('sFocus');
+  x.fillStyle='#111'; x.fillRect(0,0,t.W,t.H);
+  t.slots.forEach((s,i)=>{
+    if(sess.shots[i]) drawInto(x, sess.shots[i], sess.shots[i].width, sess.shots[i].height, s, rot, S.on('sSaveMirror'), fy);
+    else if(i===sess.idx && video.videoWidth) drawInto(x, video, video.videoWidth, video.videoHeight, s, rot, S.on('sMirror'), fy);
+    else { x.fillStyle='#2b2825'; x.fillRect(s.x,s.y,s.w,s.h); x.fillStyle='rgba(255,255,255,.35)'; x.font=`600 ${s.h*0.25}px sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(i+1, s.x+s.w/2, s.y+s.h/2); }
+  });
+  if(t.frame) x.drawImage(t.frame,0,0,t.W,t.H);
+  const cur=t.slots[sess.idx]; if(cur && !sess.shots[sess.idx]){ x.strokeStyle='rgba(240,106,64,.9)'; x.lineWidth=8; x.strokeRect(cur.x+4,cur.y+4,cur.w-8,cur.h-8); }
+  rafId=requestAnimationFrame(render);
+}
+const sleep=ms=>new Promise(r=>{ const id=setTimeout(r,ms); timers.push(id); });
+async function runShots(){
+  if(!sess||sess.running) return; sess.running=true; clearTimers(); $('btnGo').style.visibility='hidden';
+  const my=sess, n=my.t.slots.length;
+  for(let i=0;i<n;i++){
+    if(sess!==my) return;
+    my.idx=i; $('shotLabel').textContent=`ช็อตที่ ${i+1} / ${n}`;
+    for(let c=S.num('sCount'); c>0; c--){ if(sess!==my) return; const el=$('count'); el.textContent=c; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); beep(c); await sleep(1000); }
+    if(sess!==my) return;
+    $('count').textContent=''; capture(my, i); shutter(); const f=$('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    my.idx=i+1; await sleep(S.num('sGap')*1000);
+  }
+  if(sess!==my) return;
+  $('shotLabel').textContent='กำลังประกอบรูป...';
+  await showReview(my);
+}
+$('btnGo').onclick=()=>runShots();
+function capture(my,i){ const c=document.createElement('canvas'); c.width=video.videoWidth; c.height=video.videoHeight; c.getContext('2d').drawImage(video,0,0); my.shots[i]=c; }
+
+async function composite(my, name){ const t=my.t, c=document.createElement('canvas'); c.width=t.W; c.height=t.H; const x=c.getContext('2d');
+  x.imageSmoothingQuality='high'; x.fillStyle='#fff'; x.fillRect(0,0,t.W,t.H); const rot=S.num('sRot'), fy=S.num('sFocus'), mir=S.on('sSaveMirror');
+  t.slots.forEach((s,i)=>{ const sh=my.shots[i%my.shots.length]; drawInto(x, sh, sh.width, sh.height, s, rot, mir, fy); });
+  if(t.frame) x.drawImage(t.frame,0,0,t.W,t.H);
+  if(name && S.str('sQrLink').trim() && S.on('sQrStamp')) stampQR(x, t.W, t.H, qrLink(S.str('sQrLink').trim(), name), S.str('sQrPos'), S.num('sQrSize'), S.str('sQrCap').trim());
+  return new Promise(r=>c.toBlob(r,'image/jpeg',S.num('sQ'))); }
+
+async function showReview(my){
+  cancelAnimationFrame(rafId);
+  my.blob=await composite(my); if(sess!==my) return;
+  const img=$('reviewImg'); if(img.src) URL.revokeObjectURL(img.src); img.src=URL.createObjectURL(my.blob);
+  const canRetake = my.retakes < S.num('sRetakes'); $('btnRetake').style.display=canRetake?'':'none';
+  show('review');
+  let left=S.num('sAutoOk');
+  if(left>0){ $('autoNote').textContent=`บันทึกอัตโนมัติใน ${left} วินาที`; const iv=setInterval(()=>{ left--; $('autoNote').textContent=`บันทึกอัตโนมัติใน ${left} วินาที`; if(left<=0){ clearInterval(iv); confirmShot(); } },1000); timers.push(iv); }
+  else $('autoNote').textContent='';
+}
+$('btnRetake').onclick=()=>{ if(!sess) return; startShoot(sess.k, sess.retakes+1); };
+$('btnOk').onclick=()=>confirmShot();
+$('btnDone').onclick=()=>goAttract();
+
+/* ---------- saving ---------- */
+let outDir=null, counter=LS.get('counter',0);
+async function ensurePerm(h){ try{ if(await h.queryPermission({mode:'readwrite'})==='granted') return true; return (await h.requestPermission({mode:'readwrite'}))==='granted'; }catch(e){ return false; } }
+async function nextName(prefix){
+  for(let i=counter+1;i<counter+100000;i++){ const n=`${prefix}_${String(i).padStart(4,'0')}.jpg`;
+    if(!outDir){ counter=i; LS.set('counter',i); return n; }
+    try{ await outDir.getFileHandle(n); }catch(e){ counter=i; LS.set('counter',i); return n; } }
+  return `${prefix}_${Date.now()}.jpg`; }
+async function writeFile(dir, name, blob){ const fh=await dir.getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(blob); await w.close(); }
+function downloadBlob(name, blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000); }
+async function confirmShot(){
+  const my=sess; if(!my||my.saved) return; my.saved=true; clearTimers();
+  const prefix=(S.str('sPrefix').trim()||'booth').replace(/[\\/:*?"<>|]/g,'_');
+  $('doneTitle').textContent=S.str('sDoneTitle'); $('doneMsg').textContent=S.str('sDoneMsg'); $('doneMsg').style.display='';
+  $('doneQRBox').style.display='none'; $('btnDone').style.display='none'; show('done');
+  const tlink=S.str('sQrLink').trim(); let showQR=false, name=`${prefix}_${Date.now()}.jpg`;
+  try{
+    name=await nextName(prefix);
+    if(tlink && S.on('sQrStamp')) my.blob = await composite(my, name);
+    // 1) local copy (Mac: chosen folder)
+    if(outDir){ await writeFile(outDir, name, my.blob);
+      if(S.on('sRaw')){ const raw=await outDir.getDirectoryHandle('raw',{create:true}); const rot=S.num('sRot'), mir=S.on('sSaveMirror');
+        for(let i=0;i<my.shots.length;i++){ const sh=my.shots[i]; const sw=(rot===90||rot===270); const c=document.createElement('canvas'); c.width=sw?sh.height:sh.width; c.height=sw?sh.width:sh.height;
+          drawInto(c.getContext('2d'), sh, sh.width, sh.height, {x:4,y:4,w:c.width-8,h:c.height-8}, rot, mir, 0.5);
+          const b=await new Promise(r=>c.toBlob(r,'image/jpeg',S.num('sQ'))); await writeFile(raw, name.replace('.jpg',`_${i+1}.jpg`), b); } }
+    } else if(!upOn()) downloadBlob(name, my.blob);
+  }catch(e){ toast('บันทึกไฟล์ในเครื่องไม่สำเร็จ: '+e.message); if(!upOn()) downloadBlob(name, my.blob); }
+  // 2) upload to Drive → unique QR
+  let link='';
+  const elsewhere = S.on('sQrElsewhere');
+  pushScreens({ name, blob:my.blob, time:Date.now(), link: (!upOn() && tlink) ? qrLink(tlink,name) : '' });
+  if(elsewhere){ showDoneStatus('รับ QR ของคุณได้ที่จอรับ QR ด้านข้าง ➜'); timers.push(setTimeout(goAttract, 6000)); }
+  if(upOn()){
+    await qPut(name, {name, blob:my.blob, folder:upFolderId(), t:Date.now()});
+    if(S.on('sQrScreen') && !elsewhere) showDoneStatus('กำลังเตรียม QR ของคุณ...');
+    for(let a=0;a<3 && !link;a++){
+      try{ const j=await uploadBlob(name, my.blob, upFolderId()); link=j.view; await qDel(name); upCount(1); }
+      catch(e){ if(/รหัสลับ/.test(e.message)){ toast('รหัสลับ Drive ไม่ถูกต้อง'); break; } if(a<2) await new Promise(z=>setTimeout(z,1500*(a+1))); }
     }
+    updUpStatus();
+    if(link) pushScreens({ name, link });
   }
+  if(elsewhere) return;
+  if(sess!==my || screen!=='done') return;
+  if(!link && tlink) link=qrLink(tlink,name);
+  if(link && S.on('sQrScreen')){ const q=qrCanvas(link, 600), cv=$('doneQR'); cv.width=q.width; cv.height=q.height; cv.getContext('2d').drawImage(q,0,0);
+    $('doneQRCap').textContent=S.str('sQrCap')||''; $('doneQR').style.display=''; $('doneQRBox').style.display='flex'; $('btnDone').style.display=''; $('doneMsg').style.display='none'; showQR=true; }
+  else if(upOn() && S.on('sQrScreen')){ showDoneStatus('บันทึกรูปแล้ว — ระบบจะส่งรูปขึ้นให้เมื่อเน็ตกลับมา'); $('btnDone').style.display=''; showQR=true; }
+  timers.push(setTimeout(goAttract, showQR ? Math.max(5,S.num('sQrHold'))*1000 : 6000));
+}
+/* ---- push finished photos to guest / QR screens opened from this booth ---- */
+const screenWins = {}; const boothItems = [];
+window.__boothItems = () => boothItems.slice(-40);
+function pushScreens(it){
+  const i = boothItems.findIndex(x=>x.name===it.name); if(i>=0) Object.assign(boothItems[i], it); else boothItems.push(Object.assign({}, it));
+  for(const w of Object.values(screenWins)){ try{ if(w && !w.closed && w.__screenPush) w.__screenPush(it); }catch(e){} }
+}
+function openScreen(kind){
+  const nm = kind==='qr' ? 'taoQR' : 'taoGuest';
+  let w = screenWins[kind]; if(w && !w.closed){ w.focus(); return; }
+  try{ w = window.open('', nm, 'width=1280,height=760'); }catch(e){ w=null; }
+  if(!w){ toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาต pop-up แล้วลองอีกครั้ง (บน iPad ให้เปิดลิงก์บนอีกเครื่องแทน)'); return; }
+  w.document.open(); w.document.write(PAGE_SRC); w.document.close(); screenWins[kind] = w;
+}
+$('sOpenGuest').onclick = ()=>openScreen('guest'); $('sOpenQR').onclick = ()=>openScreen('qr');
+{ const base = location.href.split('#')[0]; $('sUrlGuest').textContent = base+'#guest'; $('sUrlQR').textContent = base+'#qr'; }
+function showDoneStatus(t){ $('doneQR').style.display='none'; $('doneQRCap').textContent=t; $('doneQRBox').style.display='flex'; $('doneMsg').style.display='none'; }
 
-  function scoreAll() {
-    if (!me || !me.length) return;
-    var changed = false;
-    photos.forEach(function (p) {
-      if (p.best !== Infinity || !p.faces.length) return;
-      scoreOne(p); changed = true;
-    });
-    if (changed) learn();
-  }
+/* ---------- Google Drive upload (Apps Script) + offline queue ---------- */
+const upOn = () => S.str('sUpUrl').trim()!=='';
+function upFolderId(){ const v=S.str('sUpFolder').trim(); const m=v.match(/folders\/([\w-]+)/); return m?m[1]:v; }
+function b64(blob){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }); }
+async function uploadBlob(name, blob, folder){
+  const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 30000);
+  try{
+    const res = await fetch(S.str('sUpUrl').trim(), { method:'POST', signal:ctl.signal, body: JSON.stringify({ key:S.str('sUpKey'), folder, name, image: await b64(blob) }) });
+    const j = await res.json(); if(!j.ok) throw new Error(j.error||'อัปโหลดไม่สำเร็จ'); return j;
+  } finally { clearTimeout(to); }
+}
+let qdbp=null;
+function qdb(){ if(qdbp) return qdbp; qdbp=new Promise(res=>{ try{ const r=indexedDB.open('boothq',1); r.onupgradeneeded=()=>r.result.createObjectStore('pending'); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null);}catch(e){res(null);} }); return qdbp; }
+async function qPut(k,v){ const db=await qdb(); if(!db) return; await new Promise(r=>{ try{ const t=db.transaction('pending','readwrite'); t.objectStore('pending').put(v,k); t.oncomplete=r; t.onerror=r; }catch(e){r();} }); }
+async function qDel(k){ const db=await qdb(); if(!db) return; await new Promise(r=>{ try{ const t=db.transaction('pending','readwrite'); t.objectStore('pending').delete(k); t.oncomplete=r; t.onerror=r; }catch(e){r();} }); }
+async function qAll(){ const db=await qdb(); if(!db) return []; return new Promise(r=>{ try{ const q=db.transaction('pending').objectStore('pending').getAll(); q.onsuccess=()=>r(q.result||[]); q.onerror=()=>r([]); }catch(e){r([]);} }); }
+let upDone=LS.get('upDone',0), flushing=false;
+function upCount(n){ upDone+=n; LS.set('upDone',upDone); }
+async function updUpStatus(m){ const el=$('sUpStatus'); if(m){ el.textContent=m; return; } const p=(await qAll()).length; el.textContent = upOn() ? `ส่งขึ้น Drive แล้ว ${upDone} รูป` + (p?` · ค้างอยู่ในเครื่อง ${p} รูป`:' · ไม่มีรูปค้าง') : 'ยังไม่ได้ใส่ Web App URL (รูปจะไม่ขึ้น Drive)'; }
+async function flushPending(force){
+  if(flushing || !upOn()) return; if(!force && screen!=='attract') return; flushing=true;
+  try{ for(const rec of (await qAll()).sort((a,b)=>a.t-b.t)){ try{ await uploadBlob(rec.name, rec.blob, rec.folder); await qDel(rec.name); upCount(1); }catch(e){ break; } } }
+  finally{ flushing=false; updUpStatus(); }
+}
+setInterval(()=>flushPending(false), 30000);
+addEventListener('online', ()=>flushPending(false));
+$('sUpFlush').onclick=async()=>{ saveSettings(); updUpStatus('กำลังส่ง...'); await flushPending(true); };
+$('sUpTest').onclick=async()=>{ saveSettings(); const u=S.str('sUpUrl').trim(); if(!u) return updUpStatus('ใส่ Web App URL ก่อน');
+  updUpStatus('กำลังทดสอบ...'); try{ const j=await (await fetch(u)).json(); updUpStatus(j.ok?'✅ เชื่อมต่อได้ — '+(j.msg||''):'❌ '+(j.error||'')); }catch(e){ updUpStatus('❌ เชื่อมต่อไม่ได้ — เช็ก URL และตั้ง Who has access เป็น Anyone'); } };
 
-  function saveMe() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ ds: selfRefs.map(F.encode), img: selfImg })); } catch (e) {}
-  }
-  function resetRefs() {
-    me = selfRefs.slice();
-    photos.forEach(function (p) { p.best = Infinity; });
-  }
+/* ---------- sound ---------- */
+let actx=null; function ac(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function tone(f,d,v=.15,type='sine'){ if(!S.on('sSound')) return; const a=ac(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,a.currentTime); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+d); }
+function beep(c){ tone(c===1?880:660,.15); }
+function shutter(){ if(!S.on('sSound')) return; const a=ac(); if(!a) return; const len=a.sampleRate*.12, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3); const s=a.createBufferSource(); s.buffer=buf; const g=a.createGain(); g.gain.value=.5; s.connect(g).connect(a.destination); s.start(); }
 
-  function render() {
-    var limit = $('#showMaybe').checked ? MAYBE : MATCH;
-    var list = photos.filter(function (p) { return p.best < limit; }).sort(function (a, b) { return b.t - a.t; });
-    var sure = photos.filter(function (p) { return p.best < MATCH; }).length;
-    $('#countText').textContent = sure ? ('พบ ' + sure + ' รูปของคุณ') : 'ยังไม่พบรูปของคุณ';
-    $('#emptyMsg').classList.toggle('hidden', list.length > 0);
-    var grid = $('#grid');
-    grid.innerHTML = '';
-    list.forEach(function (p) {
-      var b = document.createElement('button');
-      if (p.best >= MATCH) b.classList.add('maybe');
-      if (firstRenderDone && !seenIds.has(p.id)) b.classList.add('new');
-      var img = document.createElement('img');
-      img.loading = 'lazy'; img.alt = '';
-      img.src = thumbUrl(p.id, 600);
-      img.onerror = function () {
-        if (!img.dataset.alt) { img.dataset.alt = 1; img.src = altUrl(p.id, 600); }
-        else if (!img.dataset.retry) { img.dataset.retry = 1; setTimeout(function () { img.src = thumbUrl(p.id, 600) + '&r=' + Date.now(); }, 4000); }
-      };
-      b.appendChild(img);
-      b.onclick = function () { openViewer(p.id); };
-      grid.appendChild(b);
-    });
-    list.forEach(function (p) { seenIds.add(p.id); });
-    firstRenderDone = true;
-  }
+/* ---------- settings panel ---------- */
+function updQrEx(){ const l=$('sQrLink').value.trim(); const ex=`${($('sPrefix').value.trim()||'booth')}_0001.jpg`; $('sQrEx').textContent = l ? qrLink(l, ex) : '— (ยังไม่ได้ใส่ลิงก์)'; }
+$('sQrLink').addEventListener('input',updQrEx); $('sPrefix').addEventListener('input',updQrEx);
+function openSettings(){ updQrEx(); updUpStatus(); if(!('showDirectoryPicker' in window)){ $('sPickOut').style.display='none'; $('sOutName').textContent = 'อุปกรณ์นี้เลือกโฟลเดอร์ไม่ได้ (เช่น iPad) — ใช้การส่งขึ้น Drive ด้านบนแทน'; } clearTimers(); cancelAnimationFrame(rafId); sess=null; show('attract'); renderFrameCards(); $('settings').classList.add('on'); }
+async function closeSettings(){ saveSettings(); $('settings').classList.remove('on'); if(outDir) await ensurePerm(outDir); if(!stream) await startCam(); goAttract(); }
+$('sClose').onclick=closeSettings;
+$('sFull').onclick=()=>{ const el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast('ใช้ Add to Home Screen เพื่อเต็มจอ')); else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen(); else toast('บน iPad: กดแชร์ → Add to Home Screen แล้วเปิดจากไอคอน จะเต็มจอ'); };
+$('sPickOut').onclick=async()=>{
+  if(!('showDirectoryPicker' in window)) return toast('ต้องใช้ Chrome หรือ Edge บนคอมพิวเตอร์');
+  try{ outDir=await window.showDirectoryPicker({mode:'readwrite'}); idbPut('outDir',outDir); $('sOutName').textContent='📁 '+outDir.name; $('sOutName').className='ok'; }
+  catch(e){ if(e.name!=='AbortError') toast('เลือกโฟลเดอร์ไม่ได้: '+e.message); } };
+let taps=0, tapT; $('corner').addEventListener('click',e=>{ e.stopPropagation(); taps++; clearTimeout(tapT); tapT=setTimeout(()=>taps=0,1500); if(taps>=5){ taps=0; openSettings(); } });
 
-  function openViewer(id) {
-    var img = $('#viewerImg');
-    img.onerror = function () { img.onerror = null; img.src = altUrl(id, 2000); };
-    img.src = thumbUrl(id, 2000);
-    $('#btnDownload').href = downloadUrl(id);
-    $('#viewer').classList.add('show');
-  }
-  $('#btnClose').onclick = function () { $('#viewer').classList.remove('show'); $('#viewerImg').src = ''; };
+/* keyboard / clicker: Space or Enter = main action, Backspace = retake, S = settings */
+addEventListener('keydown', e=>{
+  if($('settings').classList.contains('on')) return;
+  if(e.key==='s'||e.key==='S'||e.key==='ห'){ openSettings(); return; }
+  const go = e.key===' '||e.key==='Enter'||e.key==='PageDown'||e.key==='ArrowRight';
+  if(!go && e.key!=='Backspace') return; e.preventDefault();
+  if(screen==='attract' && go) startFlow();
+  else if(screen==='choose' && go) startShoot(enabledKeys()[0]);
+  else if(screen==='shoot' && go) runShots();
+  else if(screen==='done' && go && $('btnDone').style.display!=='none') goAttract();
+  else if(screen==='review'){ if(go) confirmShot(); else if($('btnRetake').style.display!=='none') $('btnRetake').click(); }
+});
+addEventListener('resize', ()=>{ if(screen==='attract') drawAttract(); });
 
-  function startPolling() {
-    if (polling) return;
-    polling = setInterval(async function () {
-      if (document.visibilityState !== 'visible') return;
-      try { var n = await fetchIndex(); if (n) { scoreAll(); render(); } } catch (e) {}
-    }, POLL_MS);
-  }
-
-  async function loadImage(file) {
-    try { return await createImageBitmap(file); }
-    catch (e) {
-      return await new Promise(function (res, rej) {
-        var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = URL.createObjectURL(file);
-      });
-    }
-  }
-
-  async function handleSelfie(file) {
-    show('#stepSearching');
-    $('#searchMsg').textContent = 'กำลังวิเคราะห์ใบหน้า…';
-    try {
-      await F.loadModels();
-      var src = await loadImage(file);
-      var c = F.toCanvas(src, 900);
-      var dets = await F.detectAll(c, 0.4);
-      if (!dets.length) { alert('ไม่พบใบหน้าในรูป กรุณาถ่ายใหม่ให้เห็นหน้าชัด ๆ ในที่แสงสว่าง'); show('#stepStart'); return; }
-      dets.sort(function (a, b) { return (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height); });
-      var d = dets[0];
-      var box = d.detection.box, pad = box.width * 0.35;
-      var crop = document.createElement('canvas'); crop.width = crop.height = 160;
-      crop.getContext('2d').drawImage(c, box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2, 0, 0, 160, 160);
-      var thumb = crop.toDataURL('image/jpeg', 0.8);
-      var desc = F.decode(F.encode(d.descriptor));
-      if (addingSelfie && selfRefs.length) selfRefs.push(desc);
-      else { selfRefs = [desc]; selfImg = thumb; }
-      if (selfRefs.length > 4) selfRefs.shift();
-      addingSelfie = false;
-      saveMe();
-      $('#meImg').src = selfImg;
-      await showResults();
-    } catch (e) {
-      alert('เกิดข้อผิดพลาด: ' + e.message);
-      show('#stepStart');
-    }
-  }
-
-  async function showResults() {
-    $('#searchMsg').textContent = 'กำลังค้นหารูปของคุณ…';
-    resetRefs();
-    seenIds.clear(); firstRenderDone = false;
-    scoreAll(); render();
-    $('#countSub').textContent = selfRefs.length > 1 ? ('ค้นหาจากเซลฟี่ ' + selfRefs.length + ' รูป · รูปใหม่จะขึ้นเอง') : 'รูปใหม่จะขึ้นเองระหว่างงาน';
-    show('#stepResults');
-    startPolling();
-  }
-
-  // ---------- start ----------
-  if (!code) { fail('กรุณาสแกน QR code ที่บูธถ่ายรูปเพื่อเข้าสู่หน้ารูปของงาน'); return; }
-  if (!CFG.API_URL || CFG.API_URL.indexOf('http') !== 0) { fail('ระบบยังตั้งค่าไม่เสร็จ (API_URL ใน config.js)'); return; }
-
-  var consent = $('#consent');
-  var modelsOk = false, indexOk = false;
-  function refreshBtn() { $('#btnSelfie').disabled = !(consent.checked && modelsOk && indexOk); }
-  consent.onchange = refreshBtn;
-  $('#btnSelfie').onclick = function () { $('#selfieInput').value = ''; $('#selfieInput').click(); };
-  $('#selfieInput').onchange = function () { if (this.files && this.files[0]) handleSelfie(this.files[0]); };
-  $('#btnRetake').onclick = function () {
-    try { localStorage.removeItem(LS_KEY); } catch (e) {}
-    me = null; selfRefs = []; selfImg = ''; addingSelfie = false; show('#stepStart'); refreshBtn();
+/* ---------- init ---------- */
+(async()=>{
+  loadSettings();
+  const en=LS.get('enabled',null); if(en) ['1','2','4'].forEach(k=>T[k].enabled=en.includes(k));
+  for(const k of ['1','2','4']){ try{ const b=await idbGet('frame'+k); if(b) await loadFrame(k,b,await idbGet('slots'+k)); }catch(e){} }
+  try{ const h=await idbGet('outDir'); if(h){ outDir=h; $('sOutName').textContent='📁 '+h.name; $('sOutName').className='ok'; } }catch(e){}
+  await listCams();
+  drawAttract();
+  // always open settings first: the operator's click on "เริ่มใช้งาน" grants folder permission for this session
+  openSettings(); startCam();
+})();
+/* ================= GUEST SCREEN (#guest) & QR PICKUP SCREEN (#qr) ================= */
+function runScreen(mode){
+  const SL = { get(k,d){ try{ const v=localStorage.getItem('screen.'+k); return v==null?d:JSON.parse(v);}catch(e){return d;} }, set(k,v){ try{ localStorage.setItem('screen.'+k, JSON.stringify(v)); }catch(e){} } };
+  const conf = {
+    title: SL.get('title', LS.get('sTitle','PHOTOBOOTH')),
+    url:   SL.get('url',   LS.get('sUpUrl','')),
+    key:   SL.get('key',   LS.get('sUpKey','')),
+    folder:SL.get('folder',LS.get('sUpFolder','')),
+    tlink: SL.get('tlink', LS.get('sQrLink','')),
+    count: SL.get('count', 6),
+    hours: SL.get('hours', 12),
   };
-  $('#btnAddSelfie').onclick = function () { addingSelfie = true; $('#selfieInput').value = ''; $('#selfieInput').click(); };
-  $('#showMaybe').onchange = render;
+  document.title = mode==='qr' ? 'จอรับ QR' : 'จอแขก';
+  document.body.innerHTML = `
+  <style>
+    body{background:#0f0e0d;color:#f6f2ea;overflow:hidden}
+    .sc-top{position:fixed;left:0;right:0;top:0;padding:2.4vh 3vw;display:flex;justify-content:space-between;align-items:baseline;z-index:2}
+    .sc-title{font-size:min(4.4vw,6vh);font-weight:700;letter-spacing:-.01em}
+    .sc-sub{font-size:min(1.8vw,2.6vh);color:#a39d93}
+    .sc-empty{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:min(3.4vw,5vh);color:#6f6a62;text-align:center;padding:5vw}
+    /* guest */
+    .g-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12vh 4vw 6vh}
+    .g-stage img{max-width:100%;max-height:100%;border-radius:1.6vh;box-shadow:0 30px 90px rgba(0,0,0,.65);opacity:0;transform:scale(.97);transition:opacity .8s,transform .8s}
+    .g-stage img.on{opacity:1;transform:none}
+    .g-badge{position:fixed;right:3vw;bottom:3vh;background:#f06a40;color:#fff;font-weight:700;border-radius:99px;padding:.5em 1.2em;font-size:min(2vw,3vh);opacity:0;transition:.4s}
+    .g-badge.on{opacity:1}
+    .g-foot{position:fixed;left:3vw;bottom:3vh;font-size:min(1.8vw,2.6vh);color:#a39d93}
+    /* qr */
+    .q-grid{position:fixed;left:2.5vw;right:2.5vw;top:12vh;bottom:2.5vh;display:grid;gap:2vh 2vw;grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:1fr}
+    .q-card{background:#1c1a18;border:2px solid #34312c;border-radius:2vh;display:flex;align-items:center;gap:1.4vw;padding:3vh 1.2vw 1.6vh;min-height:0;min-width:0;position:relative;cursor:pointer;transition:border-color .3s}
+    .q-card.new{border-color:#f06a40;box-shadow:0 0 0 .5vh rgba(240,106,64,.25)}
+    .q-card img.ph{height:100%;max-width:40%;min-width:0;object-fit:contain;border-radius:1vh}
+    .q-card .qr{flex:1 1 0;height:100%;min-width:0;display:flex;align-items:center;justify-content:center}
+    .q-card .qr canvas{max-width:100%;max-height:100%;aspect-ratio:1;background:#fff;border-radius:1.2vh;padding:1vh;image-rendering:pixelated}
+    .q-card .meta{position:absolute;left:1.4vw;top:1vh;font-size:min(1.3vw,1.9vh);color:#a39d93}
+    .q-card .tag{position:absolute;right:1vw;top:-1.4vh;background:#f06a40;color:#fff;font-weight:700;font-size:min(1.3vw,1.9vh);padding:.2em .8em;border-radius:99px}
+    .q-card .wait{flex:1;text-align:center;color:#a39d93;font-size:min(1.6vw,2.4vh)}
+    .q-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;gap:4vw;z-index:5;padding:5vh 5vw}
+    .q-modal.on{display:flex}
+    .q-modal img{max-height:84vh;max-width:40vw;border-radius:1.6vh}
+    .q-modal .big{background:#fff;border-radius:2.4vh;padding:2.4vh;width:min(42vw,76vh)}
+    .q-modal .big canvas{width:100%;display:block;image-rendering:pixelated}
+    .q-modal .cap{text-align:center;font-size:min(3vw,4.4vh);font-weight:700;margin-top:2vh}
+    @media (orientation:portrait){ .q-card{flex-direction:column} .q-card img.ph{height:auto;max-width:100%;max-height:40%} .q-card .qr{width:100%;height:auto;flex:1 1 0;min-height:0} .q-modal{flex-direction:column} .q-modal img{max-width:80vw;max-height:40vh} .q-modal .big{width:min(70vw,44vh)} }
+    /* settings */
+    .s-corner{position:fixed;left:0;top:0;width:70px;height:70px;z-index:9}
+    .s-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:10;user-select:text}
+    .s-ov.on{display:flex}
+    .s-ov .panel{background:#191715;border:1px solid #34312c;border-radius:16px;width:min(640px,94vw);max-height:92vh;overflow:auto;padding:22px;font-size:15px}
+    .s-ov label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#a39d93;margin-top:12px}
+    .s-ov input,.s-ov select{font:inherit;font-size:15px;color:#f6f2ea;background:#25221f;border:1px solid #34312c;border-radius:8px;padding:8px}
+    .s-ov .row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:space-between}
+    .s-ov button{font:inherit;font-weight:500;color:#f6f2ea;background:#25221f;border:1px solid #34312c;border-radius:9px;padding:9px 16px;cursor:pointer}
+    .s-ov button.pri{background:#f06a40;border-color:#f06a40;color:#fff}
+    .s-ov .note{font-size:12px;color:#a39d93;margin-top:8px}
+  </style>
+  <div class="sc-top"><div class="sc-title" id="scTitle"></div><div class="sc-sub" id="scSub"></div></div>
+  <div class="sc-empty" id="scEmpty">รอรูปแรก...</div>
+  ${mode==='guest' ? `<div class="g-stage"><img id="gImg" alt=""></div><div class="g-badge" id="gBadge">รูปใหม่!</div><div class="g-foot" id="gFoot"></div>`
+                   : `<div class="q-grid" id="qGrid"></div><div class="q-modal" id="qModal"><img id="qmImg" alt=""><div><div class="big"><canvas id="qmQR"></canvas></div><div class="cap">สแกนเพื่อโหลดรูป</div></div></div>`}
+  <div class="s-corner" id="sCorner"></div>
+  <div class="s-ov" id="sOv"><div class="panel">
+    <h2 style="margin:0">${mode==='qr'?'ตั้งค่าจอรับ QR':'ตั้งค่าจอแขก'}</h2>
+    <div class="note">ถ้าเปิดจากปุ่มในตู้ (เครื่องเดียวกัน) รูปจะขึ้นทันทีโดยไม่ต้องตั้งค่า · ถ้าเปิดบนอีกเครื่อง ให้ใส่ข้อมูล Drive ด้านล่าง</div>
+    <label>หัวข้อบนจอ<input id="cTitle"></label>
+    <label>Web App URL (Apps Script)<input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+    <label>รหัสลับ<input id="cKey" type="password"></label>
+    <label>ลิงก์โฟลเดอร์ Drive ของงาน<input id="cFolder"></label>
+    ${mode==='qr' ? `<label>จำนวนรูปบนจอ<select id="cCount"><option>4</option><option>6</option><option>8</option></select></label>` : ''}
+    <label>ดึงรูปย้อนหลัง (ชั่วโมง)<input id="cHours" type="number" min="1" max="72"></label>
+    <div class="note" id="cStatus"></div>
+    <div class="row"><button id="cFull">เต็มจอ</button><span><button id="cTest">ทดสอบ</button> <button class="pri" id="cSave">บันทึก</button></span></div>
+  </div></div>`;
+  const $$ = id => document.getElementById(id);
+  $$('scTitle').textContent = mode==='qr' ? 'สแกนรับรูปของคุณ' : conf.title;
+  $$('scSub').textContent = mode==='qr' ? conf.title : '';
 
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) {}
+  /* ---- data ---- */
+  const items = new Map();       // key: file name
+  let order = [];                // newest first
+  function upsert(it){
+    const old = items.get(it.name);
+    const merged = Object.assign({}, old||{}, Object.fromEntries(Object.entries(it).filter(([k,v])=>v!=null && v!=='')));
+    if(!merged.time) merged.time = Date.now();
+    items.set(it.name, merged);
+    order = [...items.values()].sort((a,b)=>b.time-a.time).map(x=>x.name);
+    render(old ? null : it.name);
+  }
+  window.__screenPush = (it)=>{ const x = Object.assign({}, it); if(it.blob){ try{ x.img = URL.createObjectURL(it.blob); }catch(e){} delete x.blob; } upsert(x); };
+  const folderId = ()=>{ const m=String(conf.folder||'').match(/folders\/([\w-]+)/); return m?m[1]:String(conf.folder||'').trim(); };
+  let since = null, polling = false;
+  async function poll(){
+    if(polling || !conf.url) return; polling = true;
+    try{
+      const s = since || new Date(Date.now()-conf.hours*3600e3).toISOString();
+      const u = `${conf.url}?action=list&key=${encodeURIComponent(conf.key)}&folder=${encodeURIComponent(folderId())}&since=${encodeURIComponent(s)}`;
+      const j = await (await fetch(u)).json();
+      if(!j.ok){ $$('cStatus').textContent = '❌ '+(j.error||'ดึงรายการไม่ได้'); }
+      else {
+        $$('cStatus').textContent = `✅ เชื่อมต่อแล้ว · ${items.size} รูป`;
+        for(const f of j.files||[]) upsert({ name:f.name, time:Date.parse(f.created), link:f.view, thumb:`https://drive.google.com/thumbnail?id=${f.id}&sz=w1200`, id:f.id });
+        if(j.now) since = new Date(Date.parse(j.now) - 90e3).toISOString();
+      }
+    }catch(e){ $$('cStatus').textContent = '❌ เชื่อมต่อไม่ได้ — เช็ก URL / ต้อง Deploy สคริปต์เวอร์ชันใหม่'; }
+    polling = false;
+  }
+  setInterval(poll, 5000); poll();
+  const linkOf = it => it.link || (conf.tlink ? qrLink(conf.tlink, it.name) : '');
+  const srcOf = it => it.img || it.thumb || '';
+  function imgEl(it, cls){ const im = document.createElement('img'); if(cls) im.className=cls; im.alt=''; im.src = srcOf(it);
+    im.onerror = ()=>{ if(it.id && !im.dataset.fb){ im.dataset.fb=1; im.src=`https://lh3.googleusercontent.com/d/${it.id}=w1200`; } else im.style.display='none'; }; return im; }
+  const ago = t => { const m = Math.round((Date.now()-t)/60000); return m<1?'เมื่อสักครู่':m<60?`${m} นาทีที่แล้ว`:`${Math.floor(m/60)} ชม. ที่แล้ว`; };
 
-  fetchIndex().then(function () {
-    indexOk = true; refreshBtn();
-    var ds = saved && (saved.ds || (saved.d ? [saved.d] : null));
-    if (ds && ds.length) {
-      selfRefs = ds.map(F.decode); selfImg = saved.img || ''; $('#meImg').src = selfImg; showResults();
+  /* ---- guest screen: newest photo first, then slideshow of recent photos ---- */
+  let gIdx = 0, gHoldUntil = 0, gShown = '';
+  function gShow(name){
+    const it = items.get(name); if(!it || !srcOf(it)) return; gShown = name;
+    const im = $$('gImg'); im.classList.remove('on');
+    setTimeout(()=>{ im.onload=()=>im.classList.add('on'); im.onerror=()=>{ if(it.id && !im.dataset.fb){ im.dataset.fb=1; im.src=`https://lh3.googleusercontent.com/d/${it.id}=w1200`; } }; delete im.dataset.fb; im.src = srcOf(it); }, 350);
+    $$('gFoot').textContent = `${order.indexOf(name)+1} / ${order.length} · ${ago(it.time)}`;
+  }
+  function gTick(){ if(Date.now() < gHoldUntil || !order.length) return; const pool = order.slice(0, 40); gIdx = (gIdx+1) % pool.length; if(pool[gIdx]!==gShown || pool.length===1) gShow(pool[gIdx]); }
+  if(mode==='guest') setInterval(gTick, 6000);
+
+  /* ---- render ---- */
+  const qrCache = new Map();
+  function qrFor(link){ if(!qrCache.has(link)) qrCache.set(link, qrCanvas(link, 800)); return qrCache.get(link); }
+  function drawQR(cv, link){ const q = qrFor(link); cv.width=q.width; cv.height=q.height; cv.getContext('2d').drawImage(q,0,0); }
+  function render(newName){
+    $$('scEmpty').style.display = order.length ? 'none' : 'flex';
+    if(mode==='guest'){
+      if(newName){ gHoldUntil = Date.now()+12000; gIdx = 0; gShow(newName); const b=$$('gBadge'); b.classList.add('on'); setTimeout(()=>b.classList.remove('on'), 4000); }
+      else if(!gShown && order.length) gShow(order[0]);
+      return;
     }
-  }).catch(function (e) {
-    fail(e.message === 'not_found' ? 'ไม่พบงานนี้ กรุณาสแกน QR code ที่บูธอีกครั้ง' : 'เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
-  });
+    const n = +conf.count || 6, grid = $$('qGrid'); grid.innerHTML = '';
+    const portrait = innerHeight > innerWidth; const shown = Math.max(1, Math.min(n, order.length)); grid.style.setProperty('--cols', Math.min(shown, portrait ? 2 : (n<=4?2:n<=6?3:4)));
+    order.slice(0, n).forEach((name, i)=>{
+      const it = items.get(name), link = linkOf(it), card = document.createElement('div');
+      card.className = 'q-card' + (Date.now()-it.time < 120000 ? ' new' : '');
+      if(srcOf(it)) card.appendChild(imgEl(it,'ph'));
+      if(link){ const box=document.createElement('div'); box.className='qr'; const cv=document.createElement('canvas'); drawQR(cv, link); box.appendChild(cv); card.appendChild(box); }
+      else { const w=document.createElement('div'); w.className='wait'; w.textContent='กำลังเตรียม QR...'; card.appendChild(w); }
+      const meta=document.createElement('div'); meta.className='meta'; meta.textContent = ago(it.time); card.appendChild(meta);
+      if(i===0){ const tg=document.createElement('div'); tg.className='tag'; tg.textContent='ล่าสุด'; card.appendChild(tg); }
+      card.onclick = ()=>{ if(!link) return; $$('qmImg').src = srcOf(it); drawQR($$('qmQR'), link); $$('qModal').classList.add('on'); clearTimeout(window.__qmT); window.__qmT = setTimeout(()=>$$('qModal').classList.remove('on'), 25000); };
+      grid.appendChild(card);
+    });
+  }
+  if(mode==='qr'){ $$('qModal').onclick = ()=>$$('qModal').classList.remove('on'); setInterval(()=>render(null), 30000); addEventListener('resize', ()=>render(null)); }
 
-  F.loadModels().then(function () {
-    modelsOk = true; $('#loadMsg').textContent = ''; refreshBtn();
-  }).catch(function () {
-    $('#loadMsg').textContent = 'โหลดระบบไม่สำเร็จ กรุณาเช็คอินเทอร์เน็ตแล้วรีเฟรชหน้า';
-  });
+  /* ---- settings overlay ---- */
+  let taps=0, tapT;
+  $$('sCorner').onclick = ()=>{ taps++; clearTimeout(tapT); tapT=setTimeout(()=>taps=0,1500); if(taps>=5){ taps=0; openCfg(); } };
+  addEventListener('keydown', e=>{ if(e.key==='s'||e.key==='S'||e.key==='ห') openCfg(); if(e.key==='Escape') $$('sOv').classList.remove('on'); });
+  function openCfg(){ $$('cTitle').value=conf.title; $$('cUrl').value=conf.url; $$('cKey').value=conf.key; $$('cFolder').value=conf.folder; $$('cHours').value=conf.hours; if($$('cCount')) $$('cCount').value=conf.count; $$('sOv').classList.add('on'); }
+  function readCfg(){ conf.title=$$('cTitle').value; conf.url=$$('cUrl').value.trim(); conf.key=$$('cKey').value; conf.folder=$$('cFolder').value.trim(); conf.hours=+$$('cHours').value||12; if($$('cCount')) conf.count=+$$('cCount').value; ['title','url','key','folder','hours','count'].forEach(k=>SL.set(k,conf[k])); }
+  $$('cSave').onclick = ()=>{ readCfg(); $$('sOv').classList.remove('on'); $$('scTitle').textContent = mode==='qr' ? 'สแกนรับรูปของคุณ' : conf.title; $$('scSub').textContent = mode==='qr' ? conf.title : ''; since=null; poll(); render(null); };
+  $$('cTest').onclick = async ()=>{ readCfg(); since=null; $$('cStatus').textContent='กำลังทดสอบ...'; await poll(); };
+  $$('cFull').onclick = ()=>{ const el=document.documentElement; (el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el); };
+  document.addEventListener('dblclick', ()=>{ if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); });
+  // first run on another device without a source: open settings
+  setTimeout(()=>{ if(!conf.url && !window.opener) openCfg(); }, 800);
+  // items already known to the booth that opened this window
+  try{ if(window.opener && window.opener.__boothItems) window.opener.__boothItems().forEach(x=>window.__screenPush(x)); }catch(e){}
+}
+
 })();
 </script>
 </body>
